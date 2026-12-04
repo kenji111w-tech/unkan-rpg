@@ -1312,6 +1312,7 @@ function u2(ctx, sp, cx, cy, R, t) {
     ctx.fillStyle = c; rr(ctx, cx - R * .45, cy - R * .62, R * .7, R * .14, R * .03); ctx.fill();
     ctx.strokeStyle = '#b8b0a0'; ctx.lineWidth = R * .025; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(cx - R * .4, cy + R * (.35 + i * .12)); ctx.lineTo(cx + R * .45, cy + R * (.35 + i * .12)); ctx.stroke(); }
     fy = cy - R * .1; fr = R * .5;
+    if (sp.s) { ctx.fillStyle = shade(c, -.35); rr(ctx, cx - R * .5, cy - R * .68, R * .95, R * .22, R * .04); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `900 ${R * (sp.s.length > 4 ? .15 : .18)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sp.s, cx - R * .03, cy - R * .565); }
   } else if (B === 'clock') {
     ctx.fillStyle = shade(c, -.2); ctx.beginPath(); ctx.arc(cx, cy, R * .75, 0, 7); ctx.fill(); ctx.fillStyle = '#fffdf4'; ctx.beginPath(); ctx.arc(cx, cy, R * .64, 0, 7); ctx.fill();
     ctx.strokeStyle = '#555'; ctx.lineWidth = R * .03; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * .55, cy + Math.sin(a) * R * .55); ctx.lineTo(cx + Math.cos(a) * R * .6, cy + Math.sin(a) * R * .6); ctx.stroke(); }
@@ -1322,6 +1323,7 @@ function u2(ctx, sp, cx, cy, R, t) {
     ctx.fillStyle = '#888'; ctx.fillRect(cx - R * .05, cy + R * .2, R * .1, R * .75);
     ctx.fillStyle = '#d8282a'; ctx.beginPath(); ctx.arc(cx, cy - R * .15, R * .7, 0, 7); ctx.fill(); ctx.fillStyle = sp.c2 || '#fff'; ctx.beginPath(); ctx.arc(cx, cy - R * .15, R * .56, 0, 7); ctx.fill();
     fy = cy - R * .15; fr = R * .5;
+    if (sp.s) { ctx.fillStyle = '#1a3a8a'; ctx.font = `900 ${R * (sp.s.length > 4 ? .19 : sp.s.length > 3 ? .24 : sp.s.length > 2 ? .3 : /\d/.test(sp.s) ? .42 : .3)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sp.s, cx, cy - R * .33); fy = cy + R * .1; fr = R * .32; }
   } else if (B === 'cone') {
     ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.moveTo(cx, cy - R * .8); ctx.lineTo(cx + R * .5, cy + R * .6); ctx.lineTo(cx - R * .5, cy + R * .6); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillRect(cx - R * .3, cy - R * .1, R * .6, R * .14); ctx.fillStyle = '#e8601a'; rr(ctx, cx - R * .7, cy + R * .58, R * 1.4, R * .16, R * .04); ctx.fill();
@@ -1348,11 +1350,32 @@ function u2(ctx, sp, cx, cy, R, t) {
   } else { cuteBody(ctx, cx, cy, R * .68, c); fr = R * .62; }
   cuteFace(ctx, fx, fy, fr, m);
   for (const p of sp.p || []) {
-    if (p === 'crown') crown(ctx, fx, (B === 'truck' ? cy - R * .55 : cy - R * .72), R * .4, R);
+    if (p === 'crown') crown(ctx, fx, (B === 'truck' ? cy - R * .55 : B === 'doc' ? cy - R * .92 : cy - R * .72), R * .4, R);
     else if (p === 'zzz') { ctx.fillStyle = '#5a6ab8'; ctx.font = `bold ${R * .22}px sans-serif`; ctx.fillText('Z', cx + R * .6, cy - R * .6 - Math.sin(t / 10) * R * .05); ctx.font = `bold ${R * .15}px sans-serif`; ctx.fillText('z', cx + R * .78, cy - R * .8); }
     else if (p === 'sweat') drop(ctx, fx + fr * .7, fy - fr * .4, R * .07);
     else if (p === 'x') bigX(ctx, cx + R * .62, cy + R * .55, R * .14);
     else if (p === 'smoke') { ctx.fillStyle = 'rgba(90,90,90,.45)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(cx - R * .9 - i * R * .1, cy + R * .3 - i * R * .18 - (t / 6 % 6) * R * .02, R * (.1 + i * .05), 0, 7); ctx.fill(); } }
+    else if (p === 'ban') { const x = cx + R * .62, y = cy - R * .45, r = R * .25; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.strokeStyle = '#d8282a'; ctx.lineWidth = R * .05; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - r * .7, y - r * .7); ctx.lineTo(x + r * .7, y + r * .7); ctx.stroke(); if (sp.bt) { ctx.fillStyle = '#222'; ctx.font = `900 ${r * .7}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sp.bt, x, y); } }
+    else if (p === 'cargo') { for (let i = 0; i < 3; i++) crate(ctx, cx - R * (.75 - i * .08), cy - R * (.85 + i * .22), R * .5, R * .24, R * .5); }
+    else if (p === 'scale') { ctx.fillStyle = '#5a6a7a'; rr(ctx, cx - R * .7, cy + R * .62, R * 1.4, R * .12, R * .03); ctx.fill(); ctx.fillStyle = '#fff'; rr(ctx, cx - R * .18, cy + R * .64, R * .36, R * .09, R * .02); ctx.fill(); ctx.fillStyle = '#d8282a'; ctx.font = `900 ${R * .08}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('OVER', cx, cy + R * .685); }
+    else if (p === 'calendar') { const x = cx + R * .45, y = cy - R * .2; ctx.fillStyle = '#fff'; rr(ctx, x, y, R * .38, R * .4, R * .04); ctx.fill(); ctx.fillStyle = '#d8282a'; ctx.fillRect(x, y, R * .38, R * .1); ctx.fillStyle = '#333'; ctx.font = `900 ${R * .17}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sp.ct || '30', x + R * .19, y + R * .26); }
+    else if (p === 'rope') { ctx.strokeStyle = '#c8a060'; ctx.lineWidth = R * .05; ctx.beginPath(); for (let i = 0; i <= 20; i++) { const a = i / 20 * 6.28 * 2; ctx.lineTo(cx + Math.cos(a) * R * (.5 + i * .012), cy + R * .1 + Math.sin(a) * R * .25); } ctx.stroke(); }
+    else if (p === 'scissors') { const x = cx + R * .62, y = cy + R * .1; ctx.strokeStyle = '#8a96a0'; ctx.lineWidth = R * .05; ctx.beginPath(); ctx.moveTo(x - R * .2, y - R * .2); ctx.lineTo(x + R * .15, y + R * .15); ctx.moveTo(x - R * .2, y + R * .15); ctx.lineTo(x + R * .15, y - R * .2); ctx.stroke(); ctx.strokeStyle = '#d8282a'; [[x + R * .2, y + R * .2], [x + R * .2, y - R * .25]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, R * .07, 0, 7); ctx.stroke(); }); }
+    else if (p === 'eraser') { ctx.fillStyle = '#f4f4f4'; rr(ctx, cx + R * .4, cy + R * .05, R * .42, R * .22, R * .04); ctx.fill(); ctx.fillStyle = '#3a7bd5'; ctx.fillRect(cx + R * .4, cy + R * .05, R * .18, R * .22); }
+    else if (p === 'snow') { ctx.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { const a = i * 2.4 + t / 30; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R * .85, cy + Math.sin(a * 1.3) * R * .7, R * .04, 0, 7); ctx.fill(); } }
+    else if (p === 'blind') { ctx.fillStyle = '#222'; rr(ctx, fx - fr * 1.05, fy - fr * .35, fr * 2.1, fr * .32, fr * .1); ctx.fill(); }
+    else if (p === 'ring') { ctx.strokeStyle = '#f0c419'; ctx.lineWidth = R * .03; for (let i = 1; i <= 2; i++) { ctx.beginPath(); ctx.arc(cx, cy - R * .5, R * (.55 + i * .1), Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); } }
+    else if (p === 'wrench') { ctx.save(); ctx.translate(cx + R * .65, cy + R * .1); ctx.rotate(-.6); ctx.fillStyle = '#8a96a0'; ctx.fillRect(-R * .04, -R * .3, R * .08, R * .45); ctx.beginPath(); ctx.arc(0, -R * .3, R * .1, 0, 7); ctx.fill(); ctx.restore(); }
+    else if (p === 'papers') { for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(cx + R * (-.8 + i * .2), cy - R * (.6 - i * .15)); ctx.rotate(-.4 + i * .3 + Math.sin(t / 15 + i) * .1); ctx.fillStyle = '#fffdf4'; ctx.fillRect(-R * .1, -R * .13, R * .2, R * .26); ctx.strokeStyle = '#999'; ctx.lineWidth = 1; ctx.strokeRect(-R * .1, -R * .13, R * .2, R * .26); ctx.restore(); } }
+    else if (p === 'night') { ctx.fillStyle = 'rgba(255,250,200,.35)'; ctx.beginPath(); ctx.moveTo(cx - R * .9, cy - R * .2); ctx.lineTo(cx + R * .9, cy - R * .5); ctx.lineTo(cx + R * .9, cy + R * .2); ctx.fill(); ctx.fillStyle = '#f4e48a'; ctx.beginPath(); ctx.arc(cx - R * .75, cy - R * .75, R * .12, 0, 7); ctx.fill(); }
+    else if (p === 'noplate') { ctx.fillStyle = '#fff'; rr(ctx, cx + R * .45, cy + R * .2, R * .3, R * .14, R * .02); ctx.fill(); ctx.strokeStyle = '#d8282a'; ctx.lineWidth = R * .03; ctx.beginPath(); ctx.moveTo(cx + R * .45, cy + R * .2); ctx.lineTo(cx + R * .75, cy + R * .34); ctx.stroke(); }
+    else if (p === 'rust') { ctx.fillStyle = 'rgba(160,80,30,.55)'; [[-.5, .1], [-.1, -.3], [.3, .2], [-.6, -.3]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(cx + R * a, cy + R * b, R * .07, 0, 7); ctx.fill(); }); }
+    else if (p === 'flat') { ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.ellipse(cx, cy + R * .72, R * .7, R * .08, 0, 0, 7); ctx.fill(); }
+    else if (p === 'purse') { ctx.fillStyle = '#f0c419'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(cx + R * (-.3 + i * .2), cy + R * .3 + Math.sin(t / 10 + i) * R * .03, R * .07, 0, 7); ctx.fill(); } }
+    else if (p === 'arrow') { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = R * .04; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(cx - R * (1 + i * .05), cy - R * (.3 - i * .25)); ctx.lineTo(cx - R * (.75 + i * .05), cy - R * (.3 - i * .25)); ctx.stroke(); } }
+    else if (p === 'mug') { ctx.fillStyle = '#f4c430'; rr(ctx, cx - R * .9, cy + R * .1, R * .3, R * .38, R * .04); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx - R * .75, cy + R * .1, R * .16, Math.PI, 0); ctx.fill(); }
+    else if (p === 'seat') { ctx.fillStyle = '#fff'; rr(ctx, cx - R * .9, cy + R * .2, R * .4, R * .2, R * .03); ctx.fill(); ctx.strokeStyle = '#333'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#d8282a'; ctx.font = `900 ${R * .11}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('空席', cx - R * .7, cy + R * .3); }
+    else if (p === 'bike') { ctx.strokeStyle = '#3a7bd5'; ctx.lineWidth = R * .03; const x = cx - R * .8, y = cy + R * .5; [[0, 0], [R * .3, 0]].forEach(([a]) => { ctx.beginPath(); ctx.arc(x + a, y, R * .1, 0, 7); ctx.stroke(); }); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + R * .15, y - R * .15); ctx.lineTo(x + R * .3, y); ctx.stroke(); }
     else if (p === 'horn') [-1, 1].forEach(s => { ctx.fillStyle = '#4a2a5a'; ctx.beginPath(); ctx.moveTo(fx + s * fr * .5, fy - fr * .7); ctx.lineTo(fx + s * fr * .75, fy - fr * 1.25); ctx.lineTo(fx + s * fr * .2, fy - fr * .8); ctx.fill(); });
   }
   const T = sp.tags || [], pos = (sp.p || []).includes('crown') ? [[-.62, -.9], [-.62, .78], [.62, .78]] : [[0, -.92], [-.62, .78], [.62, .78]];

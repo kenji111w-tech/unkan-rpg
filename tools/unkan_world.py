@@ -2,7 +2,7 @@
 # 中身（町・ステージ・魔物）は ut_*.py（unkan_content.py で集める）、物語の骨組みは unkan_story.py、日本地図は unkan_japan.py
 import json, os
 from collections import deque
-import unkan_content as C, unkan_japan as JP, unkan_story as ST
+import unkan_content as C, unkan_japan as JP, unkan_story as ST, unkan_art as UA
 H = os.path.dirname(os.path.abspath(__file__))
 TOWNS, STAGES, ENEMIES, Q = C.load()
 ORDER = [t for t in C.ORDER if t in TOWNS]
@@ -158,7 +158,7 @@ def build():
         enemies[e] = dict(name=v['name'], hp=hp, atk=atk, exp=26 + n * 8 + (90 if v['boss'] else 0), gold=24 + n * 6 + (80 if v['boss'] else 0),
                           regen=0 if v['area'] == 'V0' else 8 + n, tele=2, big=14 + n // 2, pool=pool, weak=v['weak'], area=v['area'], **{'def': 2 + n // 2})
         if v['boss']: enemies[e]['boss'] = True
-        enemies[e]['look2'] = dict(v['art'], tags=v['tags'][:3])
+        enemies[e]['look2'] = dict(UA.A.get(e, v['art']), tags=v['tags'][:3])
         if v['boss'] and 'crown' not in enemies[e]['look2'].get('p', []): enemies[e]['look2']['p'] = list(enemies[e]['look2'].get('p', [])) + ['crown']
     # ボスの正体を見抜く問題（町の範囲から自動で作る）
     bosses = [(e, v) for e, v in ENEMIES.items() if v['boss']]
