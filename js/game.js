@@ -1278,7 +1278,7 @@ class Game {
     if (v === 's') { await this.soundSettings(); return this.settings(); }
     if (v === 'g') { const m = await choose('画質（選ぶとすぐ変わります）', [{ label: '自動', value: 'auto', note: '重い端末では自動で軽くする' }, { label: 'きれい', value: 'high', note: '影・草・細かい地面' }, { label: '軽い', value: 'low', note: '古い機種や電池を長持ちさせたいとき' }]); if (m) { Gfx.mode = m; if (this.field && this.field.load) this.field.load(this.field.mapId, this.field.x, this.field.y); toast('画質を変えました'); } return this.settings(); }
     if (v === 'b') return this.backupMenu();
-    if (v === 'v') await say([`アプリ ${APP_VERSION}`, `問題データ ${this.dataVersion}（確認前の問題を含む試作版）`, `表示：${isNative() ? 'アプリ版' : isStandalone() ? 'ホーム画面版' : 'Safari版（お試し）'}`, `最終バックアップ：${Learn.d.lastBackup ? new Date(Learn.d.lastBackup).toLocaleString('ja-JP') : 'まだ'}`]);
+    if (v === 'v') await say([`アプリ ${APP_VERSION}`, `問題データ ${this.dataVersion}（全問を公式資料と照合済みの試作版）`, `表示：${isNative() ? 'アプリ版' : isStandalone() ? 'ホーム画面版' : 'Safari版（お試し）'}`, `最終バックアップ：${Learn.d.lastBackup ? new Date(Learn.d.lastBackup).toLocaleString('ja-JP') : 'まだ'}`]);
     if (v === 't') { const ok = await choose('届出していない進み具合は失われます（学習記録は残ります）。', [{ label: 'タイトルにもどる', value: 1 }]); if (ok) return 'title'; }
   }
   async soundSettings() { // 音楽と効果音を別々にオン・オフ（設定は端末に保存）

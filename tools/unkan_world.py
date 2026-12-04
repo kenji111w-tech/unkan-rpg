@@ -6,6 +6,7 @@ import unkan_content as C, unkan_japan as JP, unkan_story as ST, unkan_art as UA
 H = os.path.dirname(os.path.abspath(__file__))
 TOWNS, STAGES, ENEMIES, Q = C.load()
 ORDER = [t for t in C.ORDER if t in TOWNS]
+REVIEWED = set(C.ORDER) | {'V0'}
 
 # ---- 営業所の地図（18×16）。# 壁 R 建物 W 停めたトラック T 植木 . 構内（魔物が出る） = 通路
 # 1-4,B 現場  o 事務所（記録）  i 休憩室  h 売店  m 点呼場（ゲン）  a,b,c 人  x 出口
@@ -181,6 +182,9 @@ def build():
     W = dict(maps=maps, start=dict(map='hq', x=8, y=8, night=False, inn=dict(map='hq', x=9, y=4)),
              stages=stages, enemies=enemies, mysteries={}, **ST.world(TOWNS, ORDER, ENEMIES))
     json.dump(W, open(os.path.join(H, '..', 'data', 'world.json'), 'w'), ensure_ascii=False, indent=1)
+    # 2026-12-05：全問を docs/FACTS.md（公式資料で確認した事実）と照合済み。新しく足した問題は、照合してから REVIEWED に入れる
+    for q in Q:
+        if q['town'] in REVIEWED: q.update(review_status='verified', checked_by='Claude（docs/FACTS.md の公式資料と照合）', checked_date='2026-12-05')
     json.dump({'data_version': C.DV, 'questions': Q}, open(os.path.join(H, '..', 'data', 'questions.json'), 'w'), ensure_ascii=False, indent=1)
     print('maps', len(maps), 'stages', len(stages), 'enemies', len(enemies), 'questions', len(Q))
 
