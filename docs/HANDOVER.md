@@ -32,4 +32,5 @@
 - 乙4の名残に注意：game.js の R*-boss→fireClear、L1〜P4-boss→乙4エンディング、itemOf の R 判定は、story のときは通らないようにした。
 - テスト：tools/uslice.py J1 J2 ...（町を順に、事務所→1〜4→特訓→ボス）。tools/examtest.py '練習模試' 1。
 - 0.1.1：テスト係の指摘を修正。本番模試は5回分（unkan_world.py が mock_set を分野ごとに割りあて、実務の模試は ut_PX.py で追加）、乙4の科目免除の模試を隠す、事件→現場、手がかり帳、ゲンの口調、四国と九州を海で分ける、東京湾岸の看板、営業所の屋外表示、フェリーで運転時間リセット、2D版の運転時間、SA・点呼の話し手はいまの仲間、実務の未確認の知識を公式資料で確認（FACTS 末尾）、内輪差は「車長」で教える。
-- 公開：GitHub Pages を有効にしてもらう必要あり（https://kenji111w-tech.github.io/unkan-rpg/ 予定）。
+- 0.1.2：ミニゲーム「うんこう」（運行計画パズル、js/plan.js、5つの運行。SAごとに休憩を選び、連続運転・拘束時間・到着時刻を判定。ゴリオシ物流の無理な依頼は「荷主に相談」が正解。R3-1 クリアで解放、5つめは P2-1）。
+- 公開：GitHub Pages 有効（https://kenji111w-tech.github.io/unkan-rpg/、12/05 ユーザーが設定）（https://kenji111w-tech.github.io/unkan-rpg/ 予定）。

@@ -5,6 +5,7 @@ import { initUI, say, choose, prompt, toast, ask, hl, silhouetteRound, patrolRou
 import { PATROL, drawPatrol, PW, PH } from './patrol.js';
 import { MEETINGS, CHECKUPS } from './meeting.js';
 import { TENKO } from './tenko.js';
+import { PLANS, hm, checkRun } from './plan.js';
 import { Learn } from './learn.js';
 import { Sound } from './sound.js';
 import { makeTitle, TITLE_STYLES } from './titlescreen.js';
@@ -176,6 +177,40 @@ class Game {
     if (s.brk >= 30) { s.drive = 0; s.brk = 0; this.updDrive(); await say(this.lines([`${m}分休んだ。中断が合計30分以上になった。`, '連続運転時間が0にもどった！'])); }
     else { this.updDrive(); await say(this.lines([`${m}分休んだ。（中断の合計 ${s.brk}分）`, [this.mateName(), '中断は、1回おおむね《10分以上》なら分けてとれます。合計で《30分》になるまで休みましょう。']])); }
     this.dirty = true;
+  }
+  // 運行計画パズル：SAごとに休憩を決め、連続運転・拘束時間・到着時刻を守る
+  async plan() {
+    const s = this.state, P = s.plan || (s.plan = {}), G = this.mateName();
+    if (!PLANS.some(p => s.cleared[p.need])) { await say(this.lines([['ゲン', '運行計画は、《連続運転時間》を学んでからだ。福岡営業所で教わってこい。']])); return; }
+    if (!s.flags.planIntro) { s.flags.planIntro = true; this.dirty = true; await say(this.lines([['ゲン', '運行計画を立てる練習だ。SAに着くたびに、何分休むかを決めろ。'], ['ゲン', '守ることは3つ。運転《4時間》をこえる前に、1回おおむね《10分以上》・合計《30分以上》の中断。始業から終業までの《拘束時間》は原則《13時間》以内。そして、約束の時間に間に合うこと。'], ['ゲン', '休みすぎると遅れる。休まないと違反だ。ちょうどいい計画を考えろ。']])); }
+    while (true) {
+      const opts = PLANS.map(p => { const ok = s.cleared[p.need], r = P[p.id]; return { label: p.name, value: p.id, disabled: !ok, note: !ok ? 'もっと先で' : r ? (r.perfect ? '★満点' : '挑戦ずみ') : '未挑戦' }; });
+      const v = await choose('運行計画パズル（どの運行？）', opts); if (!v) return;
+      const p = PLANS.find(x => x.id === v); let deadline = p.deadline, consulted = false;
+      await say(this.lines([p.intro, `始業 ${hm(p.start)}　出発前の点呼・点検 ${p.pre}分　到着後の作業 ${p.post}分` + (deadline ? `\n約束の到着：${hm(deadline)}` : '') + `\n運転：${p.legs.map(l => `${l.to}まで${l.min}分`).join('→')}`]));
+      if (p.gorioshi) {
+        const c = await choose(`ゴリオシ物流「12時に必ず着け！」`, [{ label: '12時着のまま引き受けて出発する', value: 'go' }, { label: '荷主に、到着時刻の変更を相談する', value: 'talk' }], { cancel: false });
+        if (c === 'talk') { consulted = true; deadline = null; await say(this.lines([[G, '運転だけで7時間以上。休憩や点呼を入れたら、12時着は無理です。'], 'ゴリオシ物流に、法令を守れる到着時刻を説明した。しぶしぶ「夕方でいい」と返事が来た。', ['ゲン', 'それでいい。荷主の無理な要求で違反が起きれば、国が荷主に《勧告》することもある。無理な計画は、引き受ける前に相談だ。']])); }
+      }
+      const steps = []; let t = p.start + p.pre, drive = 0, brk = 0;
+      for (let i = 0; i < p.legs.length; i++) {
+        const L = p.legs[i]; t += L.min; drive += L.min; steps.push({ type: 'drive', min: L.min, to: L.to });
+        if (p.mid && p.mid.at === i + 1) { t += p.mid.min; steps.push({ type: 'rest', min: p.mid.min }); brk += p.mid.min; if (brk >= 30) { drive = 0; brk = 0; } await say(`${p.mid.label}（${p.mid.min}分）。運転していない時間なので、中断に数えてよい。`); }
+        if (i === p.legs.length - 1) break;
+        const m = +(await choose(`${L.to}に着いた（${hm(t)}）\n連続運転 ${Math.floor(drive / 60)}時間${String(drive % 60).padStart(2, '0')}分・中断の合計 ${brk}分\n次は ${p.legs[i + 1].to}まで ${p.legs[i + 1].min}分`, [0, 10, 15, 30, 45, 60].map(n => ({ label: n ? `${n}分休む` : '休まずに出発', value: String(n) })), { cancel: false }));
+        if (m) { t += m; steps.push({ type: 'rest', min: m }); if (m >= 10) { brk += m; if (brk >= 30) { drive = 0; brk = 0; } } }
+      }
+      const arrive = t, end = t + p.post, kousoku = end - p.start, bad = checkRun(steps), late = deadline && arrive > deadline;
+      const L = [`到着 ${hm(arrive)}　終業 ${hm(end)}　拘束時間 ${Math.floor(kousoku / 60)}時間${String(kousoku % 60).padStart(2, '0')}分`];
+      L.push(bad.length ? `× 連続運転：${bad.join('・')}に着く前に、4時間をこえた（中断が30分に足りない）` : '○ 連続運転：4時間をこえる前に、合計30分以上の中断がとれている');
+      L.push(kousoku <= 13 * 60 ? '○ 拘束時間：13時間以内' : kousoku <= 15 * 60 ? '△ 拘束時間：13時間をこえた（最大15時間。14時間超は週2回までが目安）' : '× 拘束時間：15時間をこえた');
+      if (p.deadline) L.push(consulted ? '○ 到着時刻：荷主と相談して、守れる時刻に変えた' : late ? `× 到着時刻：約束の${hm(p.deadline)}に間に合わなかった` : `○ 到着時刻：${hm(p.deadline)}に間に合った……が、それは本当に安全な運行か？`);
+      const perfect = !bad.length && kousoku <= 13 * 60 && !late && (!p.gorioshi || consulted);
+      const old = P[p.id] || {}, first = perfect && !old.perfect; P[p.id] = { perfect: old.perfect || perfect }; this.dirty = true;
+      if (perfect) L.push('★満点の運行計画！' + (first ? '（はじめての満点：100G）' : '')); if (first) s.gold += 100;
+      Sound.se && Sound.se(perfect ? 'ok' : 'ng');
+      await say(this.lines(L.concat([[G, perfect ? '安全で、むだのない計画です！' : '休憩の位置と長さを変えて、もう一度やってみましょう。']])));
+    }
   }
   // 朝の乗務前点呼
   async tenko() {
@@ -946,7 +981,7 @@ class Game {
       while (true) {
         const v = await choose('メニュー', [
           { label: 'つよさ', value: 'st' }, { label: 'なかま', value: 'nk', note: '口ぐせと覚え方' }, { label: 'とくぎ', value: 'sk' }, { label: 'ふくろ', value: 'bag' },
-          { label: 'きろく（学習）', value: 'rec' }, { label: 'にがて', value: 'weak' }, { label: 'ずかん', value: 'zk' }, { label: 'まものあて', value: 'mg', note: 'シルエットで名前当て' }, ...(this.story ? [{ label: 'てんこ', value: 'tk', note: '乗務前点呼の練習' }] : []), { label: 'せってい', value: 'set' }]);
+          { label: 'きろく（学習）', value: 'rec' }, { label: 'にがて', value: 'weak' }, { label: 'ずかん', value: 'zk' }, { label: 'まものあて', value: 'mg', note: 'シルエットで名前当て' }, ...(this.story ? [{ label: 'てんこ', value: 'tk', note: '乗務前点呼の練習' }, { label: 'うんこう', value: 'up', note: '運行計画パズル' }] : []), { label: 'せってい', value: 'set' }]);
         if (!v) break;
         if (v === 'st') await say(this.state.party.map(id => { const m = this.state.members[id]; return `${m.name}　Lv${m.lv}　HP ${m.hp}/${m.mhp}　MP ${m.mp}/${m.mmp}　こうげき ${m.atk}　まもり ${m.def}`; }).concat([`所持金 ${this.state.gold}G`]));
         if (v === 'nk') await this.mates();
@@ -957,6 +992,7 @@ class Game {
         if (v === 'zk') { const z = this.state.zukan; const ks = Object.keys(z).filter(k => z[k].defeated); await say(ks.length ? ks.map(k => `${this.world.enemies[k].name}（倒した数 ${z[k].defeated}）弱点：${z[k].weak || '？（物質識別で見抜くと記録される）'}`) : 'まだ魔物を倒していない。'); }
         if (v === 'mg') await this.monsterQuiz();
         if (v === 'tk') await this.tenko();
+        if (v === 'up') await this.plan();
         if (v === 'pt') await this.patrol();
         if (v === 'mt') await this.meeting();
         if (v === 'hc') await this.meeting(CHECKUPS, 'checkup', '健康診断の結果（どれを見る？）', '未判断');
