@@ -13,7 +13,7 @@ STEP = """(acc) => { const g=window.__game, ui=document.getElementById('ui');
     const t=(mm.querySelector('.title')||{}).textContent||''; const by=s=>it.find(b=>b.textContent.startsWith(s));
     if (t.startsWith('役場')||t.startsWith('事務所')||t.startsWith('総務部')) { (mm.querySelector('.cancel')||by('もどる')).click(); return 'office-x'; }
     if (t.includes('のこうどう') && by('とくぎ') && Math.random() < .35) { by('とくぎ').click(); return 'skill'; }
-    if (t === 'とくぎ') { const k = by('安全ゴーグル') || it[0]; k.click(); return 'skill2'; }
+    if (t === 'とくぎ') { const k = [by('安全ゴーグル'), ...it].find(b => b && !b.disabled && !b.classList.contains('off')) || mm.querySelector('.cancel') || by('もどる'); k.click(); return 'skill2'; }
     const c = by('はじめから')||by('説明を聞く')||by('たたかう')||by('事件の現場に入る')||by('現場へ向かう')||by('作戦会議をする')||it.find(b=>!b.classList.contains('off')&&!b.classList.contains('cancel'));
     if (c) { c.click(); return 'menu:'+t.slice(0,10); } }
   return 'idle'; }"""
@@ -44,7 +44,7 @@ async def main():
         print('tutorial', await pg.evaluate("JSON.stringify([window.__game.state.flags.tutorial, window.__game.state.items])"))
         towns = sys.argv[1:] or ORDER
         pre = ORDER.index(towns[0])
-        await pg.evaluate("(ts) => { const s=window.__game.state; ts.forEach(t=>['1','2','3','4','boss'].forEach(k=>s.cleared[t+'-'+k]=true)); }", ORDER[:pre])
+        await pg.evaluate("(ts) => { const g=window.__game, s=g.state; ts.forEach(t=>['1','2','3','4','boss'].forEach(k=>s.cleared[t+'-'+k]=true)); const h=s.members.hero, L=1+ts.length*3; h.lv=Math.max(h.lv,L); h.mhp=h.hp=30+h.lv*6; h.mmp=h.mp=8+h.lv*2; h.atk=9+h.lv*2; h.def=4+h.lv; if (ts.length) { s.members.tenko=JSON.parse(JSON.stringify(g.world.base.tenko)); const m=s.members.tenko; m.lv=L; m.mhp=m.hp=26+L*5; m.atk=7+L*2; m.def=5+L; s.party=['hero','tenko']; s.flags.join_tenko=true; s.flags.hoan=true; ts.forEach(t=>['1','3'].forEach(k=>{ const sk=g.world.stages[t+'-'+k].skill; if (sk && !s.skills.includes(sk)) s.skills.push(sk); })); } }", ORDER[:pre])
         for T in towns:
             mid = 'hq' if T == 'J1' else 't' + T
             if T != 'J1': await call(f"g.onEvent({{type:'exit',to:'{mid}',tx:8,ty:13}})")
@@ -55,7 +55,8 @@ async def main():
                 if not ok: await pg.screenshot(path=f'/tmp/us_stuck_{T}{k}.png'); print(cnt, await pg.evaluate("document.getElementById('ui').innerText.slice(0,300)"))
             for i in range(14):
                 if await pg.evaluate(f"window.__game.meter('{T}').pct") >= 80: break
-                await call(f"(g.healAll(), g.train('{T}'))")
+                ok = await call(f"(g.healAll(), g.train('{T}'))"); print('train', i, ok, await pg.evaluate(f"window.__game.meter('{T}').pct"))
+                if not ok: await pg.screenshot(path=f'/tmp/us_trainstuck_{T}.png'); print(await pg.evaluate("document.getElementById('ui').innerText.slice(0,300)")); break
             await pg.screenshot(path=f'/tmp/us_{T}.png')
             ok = await call(f"(g.healAll(), g.stage('{T}-boss'))")
             print(T, 'boss', ok, await pg.evaluate(f"!!window.__game.state.cleared['{T}-boss']"), await pg.evaluate("window.__game.state.members.hero.lv"))

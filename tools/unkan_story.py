@@ -78,6 +78,14 @@ def world(TOWNS, ORDER, ENEMIES, Q=None):
     for i, t in enumerate(ORDER):
         L = list(TOWNS[t]['boss_after'])
         bossAfter[t + '-boss'] = dict(flags=[t.lower() + 'clear'], lines=L)
+        if i == len(ORDER) - 1:
+            bossAfter[t + '-boss'].update(cleared=True, clearReport=True, back=dict(map='hq', x=8, y=8), roll=[
+                '――おめでとう！ 「ツナグ運送」の物語は、これで完結です。――',
+                '主人公：{n}（Lv{lv}）\n仲間：テンコ（点呼の補助者）・セイビ（整備管理者）・ハンドル（ベテラン運転者）・ワカバ（新人ドライバー）\n先生：ゲン（元・統括運行管理者）',
+                '学んだ知識 {learned}こ／習得 {mastered}こ\n判断・解答 {answers}回（正しい {rate}%）\n学習時間 {time}',
+                'この旅で身につけた知恵が、本物の試験と、運転者の安全を守る力になりますように。',
+                '――おわり――',
+            ], after=['（エンディングのあとも、続けられます。いまの記録を残しました）', ['ゲン', '{n}、おかえり。仕上げは《試験センター》の模試だ。本番と同じ30問・90分で、合格ラインを確かめてこい。']])
     base = dict(
         hero=dict(id='hero', name='ユウ', lv=1, hp=30, mhp=30, mp=8, mmp=8, atk=9, **{'def': 4}),
         tenko=dict(id='tenko', name='テンコ', lv=1, hp=26, mhp=26, mp=10, mmp=10, atk=7, bonusPrefix='JR', **{'def': 5}),

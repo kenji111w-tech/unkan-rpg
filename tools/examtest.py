@@ -10,7 +10,7 @@ async def main():
         print('start', flush=True); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         await pg.goto('http://localhost:8767/index.html'); await pg.wait_for_function('window.__game && window.__game.questions && window.__game.questions.length > 0', timeout=20000)
         # 物語クリア済みの記録を置いてから開き直し、タイトルの「試験センター」から入る
-        await pg.evaluate("() => { const g = window.__game, s = g.newState('テスト'); s.flags.cleared = true; localStorage.setItem('eiseirpg:game', JSON.stringify(s)); }")
+        await pg.evaluate("() => { const g = window.__game, s = g.newState('テスト'); s.flags.cleared = true; localStorage.setItem('unkanrpg:game', JSON.stringify(s)); }")
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept())); await pg.goto('http://localhost:8767/index.html'); await pg.wait_for_function('window.__game && window.__game.questions && window.__game.questions.length > 0', timeout=20000)
         await pg.evaluate("() => window.__ex = false")
         await pg.wait_for_selector('#ui .menu .item'); its = await pg.query_selector_all('#ui .menu .item')
