@@ -33,10 +33,14 @@ def STAGE(sid, name, enemy, lesson, core=None, clue=None, boss=False, skill=None
     core: 2回目以降に読む短いまとめ。clue: (名前, 文) の手がかり。"""
     STAGES[sid] = dict(name=name, enemy=enemy, lesson=lesson, core=core or lesson[-3:], clue=dict(name=clue[0], text=clue[1]) if clue else None, boss=boss, skill=skill)
 
-def ENEMY(eid, name, weak, look, boss=False, tags=None):
+def ENEMY(eid, name, weak, look, boss=False, tags=None, art=None):
     """eid: ローマ字の短いid。name: カタカナの魔物名（名前で中身がわかる）。weak: 弱点の分野（短く）。
-    look: 見た目の説明（絵を描く人向け）。tags: 体に書く大きなキーワード・数字（1〜3個、各6文字以内）。"""
-    ENEMIES[eid] = dict(name=name, weak=weak, look=look, boss=boss, tags=tags or [], area=_cur['town'])
+    look: 見た目の説明。tags: 体に書く大きなキーワード・数字（1〜3個、各6文字以内）。
+    art: 絵の指定 dict(b=形, c='#色', m=表情, p=[小物])。
+      形 b：truck（トラック）doc（書類）clock（時計）sign（丸い標識）cone（三角コーン）tire（タイヤ）bottle（びん）box（荷物の箱）
+            ghost（おばけ）blob（まるい生き物）stamp（はんこ）phone（電話・タブレット）car（乗用車）
+      表情 m：smile / smug（にやり）/ o（おどろき）。小物 p：crown（王冠・ボス）zzz（眠い）sweat（あせ）x（大きな×）smoke（けむり）horn（つの）"""
+    ENEMIES[eid] = dict(name=name, weak=weak, look=look, boss=boss, tags=tags or [], area=_cur['town'], art=art or dict(b='blob'))
 
 def _q(id, kid, topic, stage, kind, question, choices, answer, expl, cexp, hint='', src='JIGYO', ref='', enemy=None, pool='practice', town=None, subject=None):
     town = town or _cur['town']

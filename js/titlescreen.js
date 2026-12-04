@@ -8,8 +8,11 @@ const FLAME = `<svg viewBox="0 0 120 150" class="emblem"><defs>
   <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8ffcf"/><stop offset=".5" stop-color="#3ed27a"/><stop offset="1" stop-color="#139a4e"/></linearGradient>
   <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fff6"/><stop offset="1" stop-color="#8fc8a2"/></linearGradient></defs>
   <path d="M60 4 L112 26 L104 96 Q96 128 60 146 Q24 128 16 96 L8 26 Z" fill="#0f2a22" stroke="url(#sh)" stroke-width="5"/>
-  <g class="fl"><path d="M48 36 H72 V60 H96 V84 H72 V108 H48 V84 H24 V60 H48 Z" fill="url(#gc)" stroke="#e8fff0" stroke-width="3"/></g>
-  <text x="60" y="140" text-anchor="middle" font-size="12" font-weight="800" fill="#e8fff0">衛 生</text></svg>`;
+  <g class="fl"><rect x="20" y="50" width="52" height="38" rx="3" fill="url(#gc)" stroke="#e8fff0" stroke-width="3"/>
+  <path d="M74 60 H88 L100 74 V88 H74 Z" fill="url(#gc)" stroke="#e8fff0" stroke-width="3"/><rect x="80" y="64" width="9" height="10" fill="#0f2a22"/>
+  <circle cx="36" cy="92" r="7" fill="#0f2a22" stroke="#e8fff0" stroke-width="3"/><circle cx="88" cy="92" r="7" fill="#0f2a22" stroke="#e8fff0" stroke-width="3"/>
+  <path d="M60 104 V128" stroke="#e8fff0" stroke-width="3" stroke-dasharray="5 4"/></g>
+  <text x="60" y="140" text-anchor="middle" font-size="12" font-weight="800" fill="#e8fff0">運 管</text></svg>`;
 
 const LAND = `<svg viewBox="0 0 390 260" preserveAspectRatio="xMidYMax slice" class="land">
   <path d="M0 170 Q60 130 120 160 T250 150 T390 140 V260 H0 Z" fill="#3b2f5c"/>
@@ -20,7 +23,7 @@ const LAND = `<svg viewBox="0 0 390 260" preserveAspectRatio="xMidYMax slice" cl
   <rect x="50" y="190" width="8" height="8" fill="#ffcf6a" class="win"/><rect x="100" y="194" width="7" height="7" fill="#ffcf6a" class="win"/></svg>`;
 
 function crests() {
-  return `<div class="crests">${[['生', '労働生理', '#3aa874'], ['法', '関係法令', '#4a7bd6'], ['衛', '労働衛生', '#2f8f52'], ['有', '工場の国', '#d6903a']]
+  return `<div class="crests">${[['事', '事業法', '#2a8a5a'], ['車', '車両法', '#4a7bd6'], ['道', '道交法', '#d6903a'], ['労', '労働時間', '#b84a6a'], ['実', '実務', '#6a5ab8']]
     .map(([c, n, col]) => `<div class="crest"><div class="cc" style="background:${col}">${c}</div><div class="cn">${n}</div></div>`).join('')}</div>`;
 }
 
@@ -47,19 +50,19 @@ function particles(cv, kind) {
 function party(cv) {
   const ctx = cv.getContext('2d'); const r = cv.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio;
   ctx.imageSmoothingEnabled = false; const size = Math.floor(cv.height * .9), gap = size * 1.05, x0 = (cv.width - gap * 3 - size) / 2;
-  ['houki', 'hero', 'seiri', 'kanki'].forEach((k, i) => drawPerson(ctx, x0 + i * gap, (i === 1 ? 0 : size * .08), size, k, 'down', 0));
+  ['handle', 'hero', 'tenko', 'seibi'].forEach((k, i) => drawPerson(ctx, x0 + i * gap, (i === 1 ? 0 : size * .08), size, k, 'down', 0));
 }
 
 export function makeTitle(style, verText) {
   const t = el('div', 'titlescr t' + style);
   if (style === 'A') {
-    t.innerHTML = `<canvas class="fx"></canvas><div class="glow"></div>${FLAME}<div class="logo">衛生管理者<small>RPG</small></div><div class="ribbon">～ハタラク商事 事件簿～</div><div class="ver">${verText}</div>`;
+    t.innerHTML = `<canvas class="fx"></canvas><div class="glow"></div>${FLAME}<div class="logo">運行管理者<small>RPG</small></div><div class="ribbon">～ツナグ運送～</div><div class="ver">${verText}</div>`;
     requestAnimationFrame(() => particles(t.querySelector('.fx'), 'ember'));
   } else if (style === 'B') {
-    t.innerHTML = `<canvas class="fx"></canvas>${LAND}<div class="logo">衛生管理者RPG</div><div class="sub">～ハタラク商事 事件簿～</div>${crests()}<div class="ver">${verText}</div>`;
+    t.innerHTML = `<canvas class="fx"></canvas>${LAND}<div class="logo">運行管理者RPG</div><div class="sub">～ツナグ運送～</div>${crests()}<div class="ver">${verText}</div>`;
     requestAnimationFrame(() => particles(t.querySelector('.fx'), 'star'));
   } else {
-    t.innerHTML = `<canvas class="fx"></canvas><div class="banner"><div class="logo">衛生管理者RPG</div><div class="sub">～ハタラク商事 事件簿～</div></div><canvas class="party"></canvas><div class="ground"></div><div class="ver">${verText}</div>`;
+    t.innerHTML = `<canvas class="fx"></canvas><div class="banner"><div class="logo">運行管理者RPG</div><div class="sub">～ツナグ運送～</div></div><canvas class="party"></canvas><div class="ground"></div><div class="ver">${verText}</div>`;
     requestAnimationFrame(() => { particles(t.querySelector('.fx'), 'ember'); party(t.querySelector('.party')); });
   }
   return t;

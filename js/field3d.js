@@ -195,7 +195,7 @@ export class Field3D {
     const mkChar = look => this.mkChar(look);
     this.npcs = (this.map.npcs || []).map(n => { const g = mkChar(n.look); g.position.set(n.x, 0, n.y); return g; });
     this.heroObj = mkChar(this.map.vehicle ? 'truck' : 'hero'); this.mateObj = this.party[1] && !this.map.vehicle ? mkChar(this.party[1]) : null;
-    const nm = document.getElementById('mapname'); if (nm) { const hc = this.hooks.headcount ? this.hooks.headcount() : ''; nm.innerHTML = ''; nm.append(this.map.name); if (hc) nm.append(Object.assign(document.createElement('small'), { textContent: '社員' + hc })); }
+    const nm = document.getElementById('mapname'); if (nm) { const hc = this.hooks.headcount ? this.hooks.headcount() : ''; nm.innerHTML = ''; nm.append(this.map.name); if (hc) nm.append(Object.assign(document.createElement('small'), { textContent: hc })); }
     this.placeParty(this.x, this.y, this.x, this.y + 1);
     this.px = x; this.py = y; this.vec = null; this.trail = [{ x, y: y + 1 }, { x, y }];
     // 💬：まだ話していない人・話が変わった人・用事のある建物の上に出す
@@ -295,7 +295,11 @@ export class Field3D {
       const blob = (kind, rad, color) => { x.fillStyle = color; x.strokeStyle = color; for (let j = -1; j <= H; j++) for (let i = -1; i <= W; i++) { if (this.kindAt(i, j) !== kind) continue; x.beginPath(); x.arc(px(i), py(j), S * rad, 0, 7); x.fill(); x.lineWidth = S * rad * 2; x.lineCap = 'round';
         [[1, 0], [0, 1], [1, 1], [1, -1]].forEach(([dx, dy]) => { if (this.kindAt(i + dx, j + dy) === kind && (!(dx && dy) || (this.kindAt(i + dx, j) === kind && this.kindAt(i, j + dy) === kind))) { x.beginPath(); x.moveTo(px(i), py(j)); x.lineTo(px(i + dx), py(j + dy)); x.stroke(); } }); } };
       const dun = this.map.dungeon && this.map.theme !== 'pass';
-      if (this.isTown && !this.map.dungeon) { // 町：石畳
+      if (this.map.vehicle || this.map.trucks) { // 運管：アスファルトの道と白い線
+        blob('r', .64, 'rgba(30,30,34,.45)'); blob('r', .58, '#5c6066');
+        x.fillStyle = 'rgba(255,255,255,.85)';
+        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (this.kindAt(i, j) === 'r') { const h = this.kindAt(i - 1, j) === 'r' || this.kindAt(i + 1, j) === 'r', v = this.kindAt(i, j - 1) === 'r' || this.kindAt(i, j + 1) === 'r'; if (h && !v) x.fillRect(px(i) - S * .22, py(j) - S * .03, S * .44, S * .06); else if (v && !h) x.fillRect(px(i) - S * .03, py(j) - S * .22, S * .06, S * .44); }
+      } else if (this.isTown && !this.map.dungeon) { // 町：石畳
         blob('r', .62, 'rgba(80,70,60,.35)'); blob('r', .56, '#b9b0a0');
         for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (this.kindAt(i, j) === 'r') for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const l = 62 + R() * 16; x.fillStyle = `hsl(${30 + R() * 20},${8 + R() * 8}%,${l}%)`; x.strokeStyle = 'rgba(70,60,50,.55)'; x.lineWidth = 1.5; x.beginPath(); x.ellipse(px(i) - S / 3 + a * S / 3 + (R() - .5) * 2, py(j) - S / 3 + b * S / 3 + (R() - .5) * 2, S / 7.5, S / 8, R(), 0, 7); x.fill(); x.stroke(); }
       } else if (!dun) { blob('r', .62, 'rgba(120,92,50,.35)'); blob('r', .56, '#c9a467'); blob('r', .5, '#d3b177'); }
@@ -471,6 +475,18 @@ export class Field3D {
       const cap = new THREE.Mesh(new THREE.ConeGeometry(.28, .3, 4), new THREE.MeshLambertMaterial({ color: 0x5b6068 })); cap.position.set(i + w - .45, top + 1.25, cz - (h - .1) / 2 + .2); cap.rotation.y = Math.PI / 4; sc.add(cap);
     }
   }
+  // 停めてあるトラック（運管：営業所の構内）。1列に1台、縦向き
+  buildTrucks(i, j, w, h) {
+    const white = new THREE.MeshLambertMaterial({ color: 0xf2f4f6 }), green = new THREE.MeshLambertMaterial({ color: 0x2a8a5a }), cab = new THREE.MeshLambertMaterial({ color: 0x2f6fb0 }), glass = new THREE.MeshLambertMaterial({ color: 0xbfe3f5 }), tire = new THREE.MeshLambertMaterial({ color: 0x1a1a1a });
+    for (let a = 0; a < w; a++) {
+      const x = i + a, z0 = j - .45, L = h - .1;
+      const box = new THREE.Mesh(new THREE.BoxGeometry(.8, .95, L * .7), white); box.position.set(x, .72, z0 + L * .35); box.castShadow = box.receiveShadow = true; this.scene.add(box);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(.82, .16, L * .66), green); band.position.set(x, .62, z0 + L * .35); this.scene.add(band);
+      const c = new THREE.Mesh(new THREE.BoxGeometry(.78, .7, L * .26), cab); c.position.set(x, .58, z0 + L * .85); c.castShadow = true; this.scene.add(c);
+      const g = new THREE.Mesh(new THREE.BoxGeometry(.7, .26, .02), glass); g.position.set(x, .74, z0 + L * .98 + .01); this.scene.add(g);
+      [[.42, .2], [-.42, .2], [.42, .8], [-.42, .8]].forEach(([dx, k]) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .1, 12), tire); t.rotation.z = Math.PI / 2; t.position.set(x + dx, .16, z0 + L * k); this.scene.add(t); });
+    }
+  }
   buildBlocks(ch, H, W) {
     const seen = new Set();
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
@@ -482,6 +498,7 @@ export class Field3D {
       const bev = house ? (this.map.events || []).find(e => e.type === 'building' && e.y === j + h && e.x >= i && e.x < i + w) : null;
       const fire = bev && (bev.id === 'office' || bev.id === 'firehouse');
       if (house && this.hd && (this.indoor || this.map.modern || this.mapId === 'company' || this.mapId === 'site')) { this.buildRoomHD(i, j, w, h, cx, cz, bev); continue; }
+      if (!house && this.map.trucks) { this.buildTrucks(i, j, w, h); continue; }
       if (!house && this.hd && this.indoor) { this.buildDesks(i, j, w, h, cx, cz); continue; }
       if (!house && this.hd && (/^yume|^site/.test(this.mapId) || this.indoor === 'roof')) { this.buildBenches(i, j, w, h); continue; }
       if (house && this.hd) { this.buildHouseHD(i, j, w, h, cx, cz, bev, fire); continue; }

@@ -11,7 +11,7 @@ import { makeTitle, TITLE_STYLES } from './titlescreen.js';
 import { Field } from './field.js';
 import { LOOKS } from './sprites.js';
 import { Field3D, dir8, Gfx } from './field3d.js';
-import { loadAssets, ART_ALIAS, drawEnemySoft, drawEnemySilhouette, enemyKeywords } from './art.js';
+import { loadAssets, ART_ALIAS, LOOK2, drawEnemySoft, drawEnemySilhouette, enemyKeywords } from './art.js';
 import { Battle } from './battle.js';
 import { FORMS, examPool, buildExam, runExam, showResult, nextMockSet, buildRetry, applyConfig, mockQuestions } from './exam.js';
 
@@ -30,7 +30,7 @@ class Game {
     this.ui = $('#ui'); initUI(this.ui);
     Learn.init(this.questions, this.dataVersion); Learn.startClock();
     this.buildKidEnemy();
-    for (const [k, E] of Object.entries(w.enemies)) if (E.art) ART_ALIAS[k] = E.art;
+    for (const [k, E] of Object.entries(w.enemies)) { if (E.art) ART_ALIAS[k] = E.art; if (E.look2) LOOK2[k] = E.look2; }
     try { this._syl = (await (await fetch('data/syllabus.json')).json()).items; } catch (e) { this._syl = []; }
     try { this.chars = await (await fetch('data/characters.json')).json(); } catch (e) { this.chars = { members: {}, subjectMember: {}, boss: {} }; }
     try { const ak = await (await fetch('data/aikotoba.json')).json(); this.aiko = ak.tips; this.freq = new Set(ak.freq); } catch (e) { this.aiko = []; this.freq = new Set(); }

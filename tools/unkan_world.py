@@ -73,13 +73,16 @@ def town_map(tid, tmpl, flip, wild):
                 if c == 'i': ev['price'] = 0
                 evs.append(ev)
             elif c in 'abc': g[y][x] = '.'; spots[c] = (x, y)
-            elif c == 'x': g[y][x] = '='; evs.append(dict(x=x, y=y, type='exit', to='japan', tx=0, ty=0, label='高速道路へ', short='出発'))
+            elif c == 'x':
+                g[y][x] = '='; ev = dict(x=x, y=y, type='exit', to='japan', tx=0, ty=0)
+                if not any(e['type'] == 'exit' for e in evs): ev.update(label='高速道路へ', short='出発')
+                evs.append(ev)
     npcs = [dict(n) for n in T['npcs']]
     if npcs: npcs[0]['aiko'] = tid
     for n, c in zip(npcs, 'abc'): n['x'], n['y'] = spots[c]
     reach(tid, g, evs, next((e['x'], e['y']) for e in evs if e['type'] == 'exit'))
     return dict(arrive=T['arrive'], name=f"{T['name']}", tiles=[''.join(r) for r in g], encounter=True, encTiles=['.'],
-                indoor=None, bgm='town_law', wild=wild, wildPre=wild[:1], events=evs, npcs=npcs)
+                indoor=None, modern=True, trucks=True, bgm='town_law', wild=wild, wildPre=wild[:1], events=evs, npcs=npcs)
 
 
 def japan_map(stops):
@@ -126,7 +129,7 @@ def build():
         maps[mid] = town_map(t, HQ if t == 'J1' else YARD, i % 2 == 1, own)
     g, evs, land = japan_map(stops)
     for mid, M in maps.items():
-        ex = next(e for e in M['events'] if e['type'] == 'exit'); ex['tx'], ex['ty'] = land[mid]
+        for ex in [e for e in M['events'] if e['type'] == 'exit']: ex['tx'], ex['ty'] = land[mid]
     for e in evs:
         if e['type'] == 'exit' and e['to'] in maps:
             back = next(x for x in maps[e['to']]['events'] if x['type'] == 'exit'); e['tx'], e['ty'] = back['x'], back['y'] - 1
@@ -152,6 +155,8 @@ def build():
         enemies[e] = dict(name=v['name'], hp=hp, atk=atk, exp=26 + n * 8 + (90 if v['boss'] else 0), gold=24 + n * 6 + (80 if v['boss'] else 0),
                           regen=8 + n, tele=2, big=14 + n // 2, pool=pool, weak=v['weak'], area=v['area'], **{'def': 2 + n // 2})
         if v['boss']: enemies[e]['boss'] = True
+        enemies[e]['look2'] = dict(v['art'], tags=v['tags'][:3])
+        if v['boss'] and 'crown' not in enemies[e]['look2'].get('p', []): enemies[e]['look2']['p'] = list(enemies[e]['look2'].get('p', [])) + ['crown']
     W = dict(maps=maps, start=dict(map='hq', x=8, y=8, night=False, inn=dict(map='hq', x=9, y=4)),
              stages=stages, enemies=enemies, mysteries={}, **ST.world(TOWNS, ORDER, ENEMIES))
     json.dump(W, open(os.path.join(H, '..', 'data', 'world.json'), 'w'), ensure_ascii=False, indent=1)
