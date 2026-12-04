@@ -140,10 +140,22 @@ class Game {
   }
   migrate() { const s = this.state; if (s.flags.tutorial) s.flags.menu = true; s.combo = s.combo || { n: 0, topics: [] }; s.zukan = s.zukan || {}; }
   // 会社の人数：章が進むと社員が増え、法令の義務も増える（10人→50人→200人超→1000人超）
-  headcount() { return this.driveLabel(); }
+  headcount() { setTimeout(() => this.miniMap(), 0); return this.driveLabel(); }
+  // 日本地図の右上に、全体の小さな地図（今いる場所は赤い点）
+  miniMap() {
+    const F = this.field, M = F && F.map, wrap = document.getElementById('field-wrap'); if (!wrap) return;
+    let cv = document.getElementById('minimap');
+    if (!M || !M.vehicle) { if (cv) cv.remove(); return; }
+    const H = M.tiles.length, W = M.tiles[0].length, k = 3;
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'minimap'; cv.width = W * k * 2; cv.height = H * k * 2; wrap.appendChild(cv); }
+    const g = cv.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const c = M.tiles[j][i]; g.fillStyle = c === '~' ? '#2a6aa8' : c === '=' || c === 'B' ? '#d8dce2' : c === 'T' ? '#3a7a4a' : c === 'D' ? '#ffd23a' : '#6aa86a'; g.fillRect(i * k, j * k, k, k); }
+    for (const e of M.events || []) if (e.type === 'exit' && e.to !== 'japan') { const ok = !e.need || this.state.cleared[e.need]; g.fillStyle = ok ? '#ffd23a' : '#8a8a8a'; g.fillRect(e.x * k - 1, e.y * k - 1, k + 2, k + 2); }
+    g.fillStyle = '#ff2a2a'; g.beginPath(); g.arc(F.x * k + k / 2, F.y * k + k / 2, 3, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke();
+  }
   // ---- 運転時間（世界地図）：1マス走るごとに15分。4時間までに合計30分以上の中断（休憩）が必要 ----
   driveLabel() { const s = this.state; if (!s || !this.field || !this.field.map || !this.field.map.vehicle) return ''; const d = s.drive || 0, b = s.brk || 0; return `連続運転 ${Math.floor(d / 60)}時間${String(d % 60).padStart(2, '0')}分` + (b ? `・中断${b}分` : ''); }
-  updDrive() { const el = document.querySelector('#mapname small'); const t = this.driveLabel(); if (el) { el.textContent = t; el.classList.toggle('warn', (this.state.drive || 0) >= 210); } }
+  updDrive() { this.miniMap(); const el = document.querySelector('#mapname small'); const t = this.driveLabel(); if (el) { el.textContent = t; el.classList.toggle('warn', (this.state.drive || 0) >= 210); } }
   async drive() {
     const s = this.state; s.drive = (s.drive || 0) + 15; this.dirty = true; this.updDrive();
     if (!s.flags.driveIntro) { s.flags.driveIntro = true; await say(this.lines([['ゲン', '（無線）{n}、トラックで走ると《連続運転時間》がたまっていくぞ。画面の上に出ている時間だ。'], ['ゲン', '連続運転は《4時間》まで。4時間たつ前に、合計《30分以上》、運転を中断して休むんだ。1回の休みは、おおむね連続《10分以上》だぞ。'], ['ゲン', 'サービスエリア（SA）に寄れば休める。忘れるなよ。']])); }
