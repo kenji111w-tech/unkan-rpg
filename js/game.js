@@ -147,7 +147,7 @@ class Game {
   async drive() {
     const s = this.state; s.drive = (s.drive || 0) + 15; this.dirty = true; this.updDrive();
     if (!s.flags.driveIntro) { s.flags.driveIntro = true; await say(this.lines([['ゲン', '（無線）{n}、トラックで走ると《連続運転時間》がたまっていくぞ。画面の上に出ている時間だ。'], ['ゲン', '連続運転は《4時間》まで。4時間たつ前に、合計《30分以上》、運転を中断して休むんだ。1回の休みは、おおむね連続《10分以上》だぞ。'], ['ゲン', 'サービスエリア（SA）に寄れば休める。忘れるなよ。']])); }
-    if (s.drive === 210) { await say(this.lines([['ハンドル', '連続運転が3時間30分だ。次のSAで休もうぜ。']])); }
+    if (s.drive === 210) { const mn = (this.world.memberNames || {})[s.party[1]]; await say(this.lines([[mn && mn !== '主人公' ? mn : 'ゲン', '連続運転が3時間30分になりました。次のSAで休みましょう。']])); }
     if (s.drive > 240) {
       for (const m of Object.values(this.state.members)) m.hp = Math.max(1, Math.floor(m.hp * .7));
       s.drive = 0; s.brk = 0; this.updDrive(); Sound.se && Sound.se('ng');
