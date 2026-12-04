@@ -144,6 +144,7 @@ def build():
             if S['clue']: d['clue'] = S['clue']
             if S['boss']: d['boss'] = True
             if S['skill']: d['skill'] = S['skill']
+            elif k in ('1', '3'): d['skill'] = ST.SK[t][0 if k == '1' else 3]
             stages[sid] = d
     # 魔物の強さ：町の順に強くなる
     enemies = {}
@@ -152,11 +153,21 @@ def build():
         pool = [q['id'] for q in Q if q.get('enemy') == e and q['topic'] != 'identify']
         hp = 50 + n * 14; atk = 8 + n
         if v['boss']: hp, atk = hp * 2 + 40, atk + 2
+        if v['area'] == 'V0': hp, atk = 14, 5
         enemies[e] = dict(name=v['name'], hp=hp, atk=atk, exp=26 + n * 8 + (90 if v['boss'] else 0), gold=24 + n * 6 + (80 if v['boss'] else 0),
-                          regen=8 + n, tele=2, big=14 + n // 2, pool=pool, weak=v['weak'], area=v['area'], **{'def': 2 + n // 2})
+                          regen=0 if v['area'] == 'V0' else 8 + n, tele=2, big=14 + n // 2, pool=pool, weak=v['weak'], area=v['area'], **{'def': 2 + n // 2})
         if v['boss']: enemies[e]['boss'] = True
         enemies[e]['look2'] = dict(v['art'], tags=v['tags'][:3])
         if v['boss'] and 'crown' not in enemies[e]['look2'].get('p', []): enemies[e]['look2']['p'] = list(enemies[e]['look2'].get('p', [])) + ['crown']
+    # ボスの正体を見抜く問題（町の範囲から自動で作る）
+    bosses = [(e, v) for e, v in ENEMIES.items() if v['boss']]
+    for i, (e, v) in enumerate(bosses):
+        if any(q['id'] == 'ID-' + e for q in Q): continue
+        others = [bosses[(i + k) % len(bosses)][1]['weak'] for k in (1, 2)]
+        T = TOWNS[v['area']]; kid = next(q['knowledge_id'] for q in Q if q['town'] == v['area'] and q['pool'] == 'practice' and q['topic'] != 'identify')
+        Q.append(dict(next(q for q in Q if q['town'] == v['area']), id='ID-' + e, kind='situation', enemy=e, topic='identify', knowledge_id=kid, stage=4, pool='practice',
+                      question=f"{v['name']}が立ちはだかった！ {T['name']}で学んだことが試される……。この魔物の弱点は？", choices=[v['weak']] + others, answer=0, hint='',
+                      explanation=f"{T['name']}で学んだ「{v['weak']}」が弱点。", choice_explanations=['正しい。', 'ほかの営業所の範囲。', 'ほかの営業所の範囲。']))
     W = dict(maps=maps, start=dict(map='hq', x=8, y=8, night=False, inn=dict(map='hq', x=9, y=4)),
              stages=stages, enemies=enemies, mysteries={}, **ST.world(TOWNS, ORDER, ENEMIES))
     json.dump(W, open(os.path.join(H, '..', 'data', 'world.json'), 'w'), ensure_ascii=False, indent=1)

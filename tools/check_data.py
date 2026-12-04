@@ -6,7 +6,7 @@ art = open('js/art.js').read() + open('js/sprites.js').read()
 bad = []
 for k, e in w['enemies'].items():
     if e.get('area') in ('tutorial',): continue
-    if not re.search(r'\n\s+' + re.escape(k) + r'\(ctx', art): bad.append(f'絵がない魔物：{k}')
+    if not e.get('look2') and not re.search(r'\n\s+' + re.escape(k) + r'\(ctx', art): bad.append(f'絵がない魔物：{k}')
     if 'ID-' + k not in qid: bad.append(f'正体を見抜く問題がない：{k}')
     for p in e.get('pool', []):
         if p not in qid: bad.append(f'予告の問題がない：{k} {p}')

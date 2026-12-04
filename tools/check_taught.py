@@ -7,7 +7,7 @@ topic_of_stage={}
 for q in Q:
     topic_of_stage.setdefault((q['town'],q['stage']),set()).add(q['topic'])
 seen=set()
-TOWNS=['S1','S2','S3','S4','K1','K2','K3','K4','E1','E2','E3','E4','Y1','Y2','Y3','Y4','Z1','Z2','Z3']
+TOWNS=['J1','J2','J3','J4','J5','S1','S2','D1','D2','D3','R1','R2','R3','P1','P2']
 key=lambda s:(TOWNS.index(s.split('-')[0]) if s.split('-')[0] in TOWNS else 99, 9 if s.endswith('boss') else int(s.split('-')[1]))
 for sid in sorted(w['stages'],key=key):
     S=w['stages'][sid]

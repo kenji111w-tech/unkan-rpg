@@ -109,6 +109,304 @@
    ]
   },
   {
+   "id": "J-11",
+   "subject": "貨物自動車運送事業法",
+   "area": "仙台営業所",
+   "item": "業務前点呼",
+   "kid_prefixes": [
+    "J3-MAE-HOHO",
+    "J3-MAE-KOMOKU",
+    "J3-MAE-SHIJI"
+   ]
+  },
+  {
+   "id": "J-12",
+   "subject": "貨物自動車運送事業法",
+   "area": "仙台営業所",
+   "item": "業務後点呼",
+   "kid_prefixes": [
+    "J3-ATO-KOMOKU",
+    "J3-ATO-SHUKI",
+    "J3-ATO-TSUKOKU"
+   ]
+  },
+  {
+   "id": "J-13",
+   "subject": "貨物自動車運送事業法",
+   "area": "仙台営業所",
+   "item": "中間点呼と自動点呼",
+   "kid_prefixes": [
+    "J3-JIDO-ATO",
+    "J3-JIDO-NINTEI",
+    "J3-NAKA-1KAI",
+    "J3-NAKA-KOMOKU"
+   ]
+  },
+  {
+   "id": "J-14",
+   "subject": "貨物自動車運送事業法",
+   "area": "仙台営業所",
+   "item": "アルコール検知器と点呼の記録",
+   "kid_prefixes": [
+    "J3-KENCHI",
+    "J3-KIROKU-1Y",
+    "J3-KIROKU-NAIYO"
+   ]
+  },
+  {
+   "id": "J-15",
+   "subject": "貨物自動車運送事業法",
+   "area": "青森営業所",
+   "item": "業務の記録",
+   "kid_prefixes": [
+    "J4-GYOMU-1Y",
+    "J4-GYOMU-8T5T"
+   ]
+  },
+  {
+   "id": "J-16",
+   "subject": "貨物自動車運送事業法",
+   "area": "青森営業所",
+   "item": "運行記録計",
+   "kid_prefixes": [
+    "J4-TACHO-1Y",
+    "J4-TACHO-7T4T"
+   ]
+  },
+  {
+   "id": "J-17",
+   "subject": "貨物自動車運送事業法",
+   "area": "青森営業所",
+   "item": "運行指示書",
+   "kid_prefixes": [
+    "J4-SHIJI-1Y",
+    "J4-SHIJI-HENKO",
+    "J4-SHIJI-KEIKO",
+    "J4-SHIJI-NAIYO"
+   ]
+  },
+  {
+   "id": "J-18",
+   "subject": "貨物自動車運送事業法",
+   "area": "青森営業所",
+   "item": "運転者等台帳",
+   "kid_prefixes": [
+    "J4-DAICHO-3Y"
+   ]
+  },
+  {
+   "id": "J-19",
+   "subject": "貨物自動車運送事業法",
+   "area": "青森営業所",
+   "item": "速報",
+   "kid_prefixes": [
+    "J4-SOKU-24H",
+    "J4-SOKU-TAISHO",
+    "J4-SOKU-TENPUKU"
+   ]
+  },
+  {
+   "id": "J-20",
+   "subject": "貨物自動車運送事業法",
+   "area": "青森営業所",
+   "item": "報告が必要な事故",
+   "kid_prefixes": [
+    "J4-JIKO-3H",
+    "J4-JIKO-TAISHO"
+   ]
+  },
+  {
+   "id": "J-21",
+   "subject": "貨物自動車運送事業法",
+   "area": "青森営業所",
+   "item": "事故報告書",
+   "kid_prefixes": [
+    "J4-HOKOKU-30D",
+    "J4-HOKOKU-3TSU",
+    "J4-HOKOKU-BOTH",
+    "J4-HOKOKU-KYUGO",
+    "J4-HOKOKU-ZU"
+   ]
+  },
+  {
+   "id": "J-22",
+   "subject": "貨物自動車運送事業法",
+   "area": "青森営業所",
+   "item": "事故の記録",
+   "kid_prefixes": [
+    "J4-JIKOKIROKU-3Y"
+   ]
+  },
+  {
+   "id": "J-23",
+   "subject": "貨物自動車運送事業法",
+   "area": "札幌営業所",
+   "item": "一般的な指導監督",
+   "kid_prefixes": [
+    "J5-SHIDO-12",
+    "J5-SHIDO-3Y",
+    "J5-SHIDO-MAINEN"
+   ]
+  },
+  {
+   "id": "J-24",
+   "subject": "貨物自動車運送事業法",
+   "area": "札幌営業所",
+   "item": "運転者の選任",
+   "kid_prefixes": [
+    "J5-SENNIN-14D",
+    "J5-SENNIN-NG"
+   ]
+  },
+  {
+   "id": "J-25",
+   "subject": "貨物自動車運送事業法",
+   "area": "札幌営業所",
+   "item": "特別な指導",
+   "kid_prefixes": [
+    "J5-TOKU-HANI",
+    "J5-TOKU-JIKO6H",
+    "J5-TOKU-SHONIN",
+    "J5-TOKU-TAISHO"
+   ]
+  },
+  {
+   "id": "J-26",
+   "subject": "貨物自動車運送事業法",
+   "area": "札幌営業所",
+   "item": "適性診断",
+   "kid_prefixes": [
+    "J5-SHINDAN-KOREI1M",
+    "J5-SHINDAN-SHONIN",
+    "J5-SHINDAN-TEKIREI",
+    "J5-SHINDAN-TOKUTEI1",
+    "J5-SHINDAN-TOKUTEI2"
+   ]
+  },
+  {
+   "id": "J-27",
+   "subject": "貨物自動車運送事業法",
+   "area": "札幌営業所",
+   "item": "異常気象時の措置",
+   "kid_prefixes": [
+    "J5-JOUMU-NG",
+    "J5-KISHO",
+    "J5-KOTAI"
+   ]
+  },
+  {
+   "id": "J-28",
+   "subject": "貨物自動車運送事業法",
+   "area": "札幌営業所",
+   "item": "乗務員の遵守事項",
+   "kid_prefixes": [
+    "J5-JUNSHU"
+   ]
+  },
+  {
+   "id": "J-29",
+   "subject": "貨物自動車運送事業法",
+   "area": "札幌営業所",
+   "item": "荷主勧告",
+   "kid_prefixes": [
+    "J5-NINUSHI"
+   ]
+  },
+  {
+   "id": "S-01",
+   "subject": "道路運送車両法",
+   "area": "新潟営業所",
+   "item": "自動車の種別と登録",
+   "kid_prefixes": [
+    "S1-SHU-5",
+    "S1-TOU-NEED",
+    "S1-TOU-SHIN"
+   ]
+  },
+  {
+   "id": "S-02",
+   "subject": "道路運送車両法",
+   "area": "新潟営業所",
+   "item": "変更・移転・抹消登録",
+   "kid_prefixes": [
+    "S1-HEN-15",
+    "S1-ITE-15",
+    "S1-MAS-15"
+   ]
+  },
+  {
+   "id": "S-03",
+   "subject": "道路運送車両法",
+   "area": "新潟営業所",
+   "item": "自動車検査証の有効期間",
+   "kid_prefixes": [
+    "S1-KEN-1Y",
+    "S1-KEN-2Y",
+    "S1-KEN-FIRST"
+   ]
+  },
+  {
+   "id": "S-04",
+   "subject": "道路運送車両法",
+   "area": "新潟営業所",
+   "item": "検査標章と臨時運行許可",
+   "kid_prefixes": [
+    "S1-HYO-DISP",
+    "S1-HYO-EXP",
+    "S1-RIN-5D",
+    "S1-RIN-RET"
+   ]
+  },
+  {
+   "id": "S-05",
+   "subject": "道路運送車両法",
+   "area": "長野営業所",
+   "item": "日常点検と定期点検",
+   "kid_prefixes": [
+    "S2-NIC-1D",
+    "S2-NIC-TENKO",
+    "S2-TEI-3M"
+   ]
+  },
+  {
+   "id": "S-06",
+   "subject": "道路運送車両法",
+   "area": "長野営業所",
+   "item": "整備管理者と整備命令",
+   "kid_prefixes": [
+    "S2-MEI-KYOKU",
+    "S2-MEI-STOP",
+    "S2-SEI-11",
+    "S2-SEI-5"
+   ]
+  },
+  {
+   "id": "S-07",
+   "subject": "道路運送車両法",
+   "area": "長野営業所",
+   "item": "保安基準（大きさ・重さ）",
+   "kid_prefixes": [
+    "S2-OMO-AXLE",
+    "S2-OMO-GVW",
+    "S2-OOK-LWH",
+    "S2-OOK-SEMI"
+   ]
+  },
+  {
+   "id": "S-08",
+   "subject": "道路運送車両法",
+   "area": "長野営業所",
+   "item": "保安基準（装置）",
+   "kid_prefixes": [
+    "S2-SOC-HANSHA",
+    "S2-SOC-HIJO",
+    "S2-SOC-MAKI",
+    "S2-SOC-SPD",
+    "S2-SOC-TACHO",
+    "S2-SOC-TEISHI"
+   ]
+  },
+  {
    "id": "D-01",
    "subject": "道路交通法",
    "area": "名古屋営業所",
@@ -156,6 +454,401 @@
     "D1-AIZU-3BYO",
     "D1-AIZU-SOKUTAN",
     "D1-IPPAN-60"
+   ]
+  },
+  {
+   "id": "D-05",
+   "subject": "道路交通法",
+   "area": "大阪営業所",
+   "item": "追越し禁止の場所",
+   "kid_prefixes": [
+    "D2-OIKOSHI-30M",
+    "D2-OIKOSHI-SAKA",
+    "D2-OIKOSHI-TUNNEL",
+    "D2-OIKOSHI-YUSEN"
+   ]
+  },
+  {
+   "id": "D-06",
+   "subject": "道路交通法",
+   "area": "大阪営業所",
+   "item": "停車・駐車禁止の場所",
+   "kid_prefixes": [
+    "D2-TEISHA-10M",
+    "D2-TEISHA-5M",
+    "D2-TEISHA-BASHO",
+    "D2-TEISHA-BUS",
+    "D2-TEISHA-OUDAN"
+   ]
+  },
+  {
+   "id": "D-07",
+   "subject": "道路交通法",
+   "area": "大阪営業所",
+   "item": "駐車禁止の場所",
+   "kid_prefixes": [
+    "D2-CHUSHA-1M",
+    "D2-CHUSHA-35M",
+    "D2-CHUSHA-DEIRI",
+    "D2-CHUSHA-REIGAI",
+    "D2-CHUSHA-SHOKA"
+   ]
+  },
+  {
+   "id": "D-08",
+   "subject": "道路交通法",
+   "area": "大阪営業所",
+   "item": "積載の制限と過積載",
+   "kid_prefixes": [
+    "D2-KASEKI-NINUSHI",
+    "D2-KASEKI-SHIJI",
+    "D2-KASEKI-SHIYOSHA",
+    "D2-SEKISAI-HABA",
+    "D2-SEKISAI-NAGASA",
+    "D2-SEKISAI-TAKASA"
+   ]
+  },
+  {
+   "id": "D-09",
+   "subject": "道路交通法",
+   "area": "神戸営業所",
+   "item": "酒気帯びの基準",
+   "kid_prefixes": [
+    "D3-SAKE-JIGYO",
+    "D3-SAKE-KENCHIKI",
+    "D3-SAKE-KETSUEKI",
+    "D3-SAKE-KIJUN",
+    "D3-SAKE-TEN"
+   ]
+  },
+  {
+   "id": "D-10",
+   "subject": "道路交通法",
+   "area": "神戸営業所",
+   "item": "交通事故の措置",
+   "kid_prefixes": [
+    "D3-JIKO-30",
+    "D3-JIKO-HOKOKU",
+    "D3-JIKO-SOCHI",
+    "D3-JIKO-SOKUHO"
+   ]
+  },
+  {
+   "id": "D-11",
+   "subject": "道路交通法",
+   "area": "神戸営業所",
+   "item": "高速道路の走り方",
+   "kid_prefixes": [
+    "D3-HW-NIKUZURE",
+    "D3-HW-SEIDO",
+    "D3-HW-SOKUDO",
+    "D3-HW-YUKI"
+   ]
+  },
+  {
+   "id": "D-12",
+   "subject": "道路交通法",
+   "area": "神戸営業所",
+   "item": "使用者の義務と運転免許",
+   "kid_prefixes": [
+    "D3-SHIYO-KARO",
+    "D3-SHIYO-SHURUIGAI",
+    "D3-SHIYO-SHUTAI",
+    "D3-SHIYO-YONIN"
+   ]
+  },
+  {
+   "id": "R-01",
+   "subject": "労働基準法",
+   "area": "広島営業所",
+   "item": "労働時間・休憩・休日",
+   "kid_prefixes": [
+    "R1-JIK-408",
+    "R1-JIK-KYUKEI"
+   ]
+  },
+  {
+   "id": "R-02",
+   "subject": "労働基準法",
+   "area": "広島営業所",
+   "item": "36協定と時間外労働",
+   "kid_prefixes": [
+    "R1-36-960",
+    "R1-36-GEN",
+    "R1-36-TOKU"
+   ]
+  },
+  {
+   "id": "R-03",
+   "subject": "労働基準法",
+   "area": "広島営業所",
+   "item": "賃金と休業手当",
+   "kid_prefixes": [
+    "R1-CHI-5GEN",
+    "R1-CHI-KYUGYO",
+    "R1-GENKYU"
+   ]
+  },
+  {
+   "id": "R-04",
+   "subject": "労働基準法",
+   "area": "広島営業所",
+   "item": "割増賃金",
+   "kid_prefixes": [
+    "R1-WARI-25",
+    "R1-WARI-60"
+   ]
+  },
+  {
+   "id": "R-05",
+   "subject": "労働基準法",
+   "area": "広島営業所",
+   "item": "年次有給休暇",
+   "kid_prefixes": [
+    "R1-NEN-10",
+    "R1-NEN-20",
+    "R1-NEN-5DAY"
+   ]
+  },
+  {
+   "id": "R-06",
+   "subject": "労働基準法",
+   "area": "広島営業所",
+   "item": "産前産後・育児時間",
+   "kid_prefixes": [
+    "R1-IKUJI",
+    "R1-SAN-SANGO",
+    "R1-SAN-SANZEN"
+   ]
+  },
+  {
+   "id": "R-07",
+   "subject": "労働基準法",
+   "area": "広島営業所",
+   "item": "労働契約と解雇",
+   "kid_prefixes": [
+    "R1-KAI-30",
+    "R1-KAI-JOGAI",
+    "R1-KAI-SEIGEN",
+    "R1-KEI-IYAKU"
+   ]
+  },
+  {
+   "id": "R-08",
+   "subject": "労働基準法",
+   "area": "広島営業所",
+   "item": "就業規則と記録",
+   "kid_prefixes": [
+    "R1-KIROKU-3",
+    "R1-SHU-10"
+   ]
+  },
+  {
+   "id": "R-09",
+   "subject": "労働基準法",
+   "area": "松山営業所",
+   "item": "1日の拘束時間",
+   "kid_prefixes": [
+    "R2-KOU-13",
+    "R2-KOU-14W2",
+    "R2-KOU-CALC",
+    "R2-KOU-DEF"
+   ]
+  },
+  {
+   "id": "R-10",
+   "subject": "労働基準法",
+   "area": "松山営業所",
+   "item": "1か月・1年の拘束時間",
+   "kid_prefixes": [
+    "R2-NEN-3300",
+    "R2-TSUKI-100",
+    "R2-TSUKI-284",
+    "R2-TSUKI-310",
+    "R2-TSUKI-OLD"
+   ]
+  },
+  {
+   "id": "R-11",
+   "subject": "労働基準法",
+   "area": "松山営業所",
+   "item": "休息期間",
+   "kid_prefixes": [
+    "R2-KYU-11-9",
+    "R2-KYU-CALC",
+    "R2-KYU-DEF",
+    "R2-KYU-OLD8"
+   ]
+  },
+  {
+   "id": "R-12",
+   "subject": "労働基準法",
+   "area": "松山営業所",
+   "item": "長距離の例外と計算",
+   "kid_prefixes": [
+    "R2-CALC-24",
+    "R2-CHO-16",
+    "R2-CHO-450",
+    "R2-CHO-8-12",
+    "R2-KOU-14W2"
+   ]
+  },
+  {
+   "id": "R-13",
+   "subject": "労働基準法",
+   "area": "福岡営業所",
+   "item": "連続運転時間と中断",
+   "kid_prefixes": [
+    "R3-REN-4",
+    "R3-REN-430",
+    "R3-REN-CALC",
+    "R3-REN-CHU",
+    "R3-REN-KYU"
+   ]
+  },
+  {
+   "id": "R-14",
+   "subject": "労働基準法",
+   "area": "福岡営業所",
+   "item": "運転時間",
+   "kid_prefixes": [
+    "R3-UN-44",
+    "R3-UN-9",
+    "R3-UN-CALC2",
+    "R3-UN-CALC44",
+    "R3-YOKI"
+   ]
+  },
+  {
+   "id": "R-15",
+   "subject": "労働基準法",
+   "area": "福岡営業所",
+   "item": "分割休息と2人乗務",
+   "kid_prefixes": [
+    "R3-2NIN-20-4",
+    "R3-2NIN-BED",
+    "R3-BUN-10-12",
+    "R3-BUN-3H",
+    "R3-BUN-JOKEN"
+   ]
+  },
+  {
+   "id": "R-16",
+   "subject": "労働基準法",
+   "area": "福岡営業所",
+   "item": "隔日勤務・フェリー・休日労働",
+   "kid_prefixes": [
+    "R3-FERRY-8",
+    "R3-FERRY-HALF",
+    "R3-FERRY-KYU",
+    "R3-KAKU-21",
+    "R3-KAKU-24",
+    "R3-KYUJITSU"
+   ]
+  },
+  {
+   "id": "P-01",
+   "subject": "実務上の知識及び能力",
+   "area": "鹿児島営業所",
+   "item": "停止距離",
+   "kid_prefixes": [
+    "P1-TEI-DEF",
+    "P1-TEI-KUU",
+    "P1-TEI-OVR",
+    "P1-TEI-SNOW",
+    "P1-TEI-SPD"
+   ]
+  },
+  {
+   "id": "P-02",
+   "subject": "実務上の知識及び能力",
+   "area": "鹿児島営業所",
+   "item": "内輪差と死角",
+   "kid_prefixes": [
+    "P1-NAI-DEF",
+    "P1-NAI-LEFT",
+    "P1-NAI-WB",
+    "P1-SHI-AREA",
+    "P1-SHI-CHK"
+   ]
+  },
+  {
+   "id": "P-03",
+   "subject": "実務上の知識及び能力",
+   "area": "鹿児島営業所",
+   "item": "視覚と夜間",
+   "kid_prefixes": [
+    "P1-SIK-FOV",
+    "P1-SIK-JOU",
+    "P1-SIK-KAN",
+    "P1-SIK-LIGHT",
+    "P1-SIK-NIGHT"
+   ]
+  },
+  {
+   "id": "P-04",
+   "subject": "実務上の知識及び能力",
+   "area": "鹿児島営業所",
+   "item": "健康管理",
+   "kid_prefixes": [
+    "P1-KEN-ALC",
+    "P1-KEN-HC",
+    "P1-KEN-JOMU",
+    "P1-KEN-KENSA",
+    "P1-KEN-SAS"
+   ]
+  },
+  {
+   "id": "P-05",
+   "subject": "実務上の知識及び能力",
+   "area": "東京湾岸ターミナル",
+   "item": "運行計画の計算",
+   "kid_prefixes": [
+    "P2-KEI-NINUSHI",
+    "P2-KEI-PLAN",
+    "P2-KEI-RENZOKU",
+    "P2-KEI-SPD",
+    "P2-KEI-TIME",
+    "P2-KEI-UNTEN"
+   ]
+  },
+  {
+   "id": "P-06",
+   "subject": "実務上の知識及び能力",
+   "area": "東京湾岸ターミナル",
+   "item": "拘束時間の計算",
+   "kid_prefixes": [
+    "P2-KOU-DAY",
+    "P2-KOU-DEF",
+    "P2-KOU-KYU",
+    "P2-KOU-MON"
+   ]
+  },
+  {
+   "id": "P-07",
+   "subject": "実務上の知識及び能力",
+   "area": "東京湾岸ターミナル",
+   "item": "指導監督の実際",
+   "kid_prefixes": [
+    "P2-SHI-IPPAN",
+    "P2-SHI-JIKO",
+    "P2-SHI-KOREI",
+    "P2-SHI-SHOHANI",
+    "P2-SHI-SHONIN"
+   ]
+  },
+  {
+   "id": "P-08",
+   "subject": "実務上の知識及び能力",
+   "area": "東京湾岸ターミナル",
+   "item": "点呼の実際",
+   "kid_prefixes": [
+    "P2-TEN-ALC",
+    "P2-TEN-CHUKAN",
+    "P2-TEN-HOHO",
+    "P2-TEN-KASEKI",
+    "P2-TEN-KISHO",
+    "P2-TEN-MAE"
    ]
   }
  ]

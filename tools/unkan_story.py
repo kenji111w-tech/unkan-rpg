@@ -32,14 +32,14 @@ JOIN = {
 }
 # 技：町ごとに主人公の技1つ＋仲間の技1つ（kids はその町のステージ1・3の知識から自動で選ぶ）
 SK = {
-    'J1': ('kyoka', '許可証', 'hit', 'ninka', '認可と届出', 'identify'),
+    'J1': ('kyoka', '安全ゴーグル', 'identify', 'ninka', '認可と届出', 'hit'),
     'J2': ('sennin', '選任届', 'hit', 'hojo', '補助者', 'guard'),
     'J3': ('tenko', '対面点呼', 'hit', 'kenchi', 'アルコール検知', 'identify'),
     'J4': ('kiroku', '業務の記録', 'hit', 'sokuhou', '24時間速報', 'guard'),
     'J5': ('shidou', '指導監督', 'hit', 'shindan', '適性診断', 'heal'),
     'S1': ('shaken', '車検証', 'hit', 'hyoushou', '検査標章', 'identify'),
     'S2': ('tenken', '日常点検', 'hit', 'seibi', '整備管理', 'heal'),
-    'D1': ('aizu', '合図', 'hit', 'jokou', '徐行', 'guard'),
+    'D1': ('aizu', '合図', 'hit', 'kakunin', '安全確認', 'guard'),
     'D2': ('oikoshi', '追越し禁止', 'hit', 'sekisai', '積載制限', 'identify'),
     'D3': ('kyugo', '救護', 'heal', 'shiyousha', '使用者の義務', 'hit'),
     'R1': ('36kyoutei', '36協定', 'hit', 'nenkyu', '年休', 'heal'),
@@ -85,7 +85,7 @@ def world(TOWNS, ORDER, ENEMIES, Q=None):
         handle=dict(id='handle', name='ハンドル', lv=14, hp=80, mhp=80, mp=30, mmp=30, atk=19, bonusPrefix='DP', **{'def': 14}),
         wakaba=dict(id='wakaba', name='ワカバ', lv=24, hp=110, mhp=110, mp=44, mmp=44, atk=24, bonusPrefix='P', **{'def': 18}),
     )
-    tut = [e for e, v in ENEMIES.items() if v['area'] == 'J1' and not v['boss']][:1]
+    tut = ['nemuke']
     story = dict(
         opening=[
             '――春。東京の下町にある、小さな運送会社「ツナグ運送」。',

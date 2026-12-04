@@ -1355,7 +1355,7 @@ function u2(ctx, sp, cx, cy, R, t) {
     else if (p === 'smoke') { ctx.fillStyle = 'rgba(90,90,90,.45)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(cx - R * .9 - i * R * .1, cy + R * .3 - i * R * .18 - (t / 6 % 6) * R * .02, R * (.1 + i * .05), 0, 7); ctx.fill(); } }
     else if (p === 'horn') [-1, 1].forEach(s => { ctx.fillStyle = '#4a2a5a'; ctx.beginPath(); ctx.moveTo(fx + s * fr * .5, fy - fr * .7); ctx.lineTo(fx + s * fr * .75, fy - fr * 1.25); ctx.lineTo(fx + s * fr * .2, fy - fr * .8); ctx.fill(); });
   }
-  const T = sp.tags || [], pos = [[0, -.92], [-.62, .78], [.62, .78]];
+  const T = sp.tags || [], pos = (sp.p || []).includes('crown') ? [[-.62, -.9], [-.62, .78], [.62, .78]] : [[0, -.92], [-.62, .78], [.62, .78]];
   T.forEach((s, i) => tag(ctx, cx + R * pos[i % 3][0], cy + R * pos[i % 3][1], s, R, { fs: .2 }));
 }
 export function drawEnemyHQ(ctx, id, cx, cy, R, t, fallback) { _tagPlaced = []; try { return drawEnemyHQ0(ctx, id, cx, cy, R, t, fallback); } finally { _tagPlaced = null; } }
