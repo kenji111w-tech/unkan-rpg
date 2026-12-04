@@ -31,4 +31,5 @@
 - ボスの正体問題は unkan_world.py が自動で作る。P2のボスのあとがエンディング（storyFinale）。
 - 乙4の名残に注意：game.js の R*-boss→fireClear、L1〜P4-boss→乙4エンディング、itemOf の R 判定は、story のときは通らないようにした。
 - テスト：tools/uslice.py J1 J2 ...（町を順に、事務所→1〜4→特訓→ボス）。tools/examtest.py '練習模試' 1。
+- 0.1.1：テスト係の指摘を修正。本番模試は5回分（unkan_world.py が mock_set を分野ごとに割りあて、実務の模試は ut_PX.py で追加）、乙4の科目免除の模試を隠す、事件→現場、手がかり帳、ゲンの口調、四国と九州を海で分ける、東京湾岸の看板、営業所の屋外表示、フェリーで運転時間リセット、2D版の運転時間、SA・点呼の話し手はいまの仲間、実務の未確認の知識を公式資料で確認（FACTS 末尾）、内輪差は「車長」で教える。
 - 公開：GitHub Pages を有効にしてもらう必要あり（https://kenji111w-tech.github.io/unkan-rpg/ 予定）。
