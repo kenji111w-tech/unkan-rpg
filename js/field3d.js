@@ -107,7 +107,7 @@ export class Field3D {
     const scene = this.scene = new THREE.Scene();
     const town = mapId !== 'field' && !this.map.encounter && mapId !== 'village' ? true : false;
     this.hd = HD_MAPS.has(mapId); this.isTown = town;
-    this.indoor = this.map.indoor || (/^t[SKE]\d/.test(mapId) ? 'office' : /^t[YZ]\d/.test(mapId) ? 'factory' : null); // 衛生：職場は屋内
+    this.indoor = this.map.indoor || (this.map.trucks || this.map.vehicle ? null : /^t[SKE]\d/.test(mapId) ? 'office' : /^t[YZ]\d/.test(mapId) ? 'factory' : null); // 衛生：職場は屋内
     this.lowPower = Gfx.low || (Gfx.mode === 'auto' && this.autoSlow); this.renderer.setPixelRatio(this.lowPower ? 1 : Math.min(devicePixelRatio || 1, 2)); this.renderer.shadowMap.enabled = !this.lowPower; // 作り込んだ見た目（地面の絵・丸い木・切妻屋根）で描く地図
     scene.background = new THREE.Color(0x9ccfff); scene.fog = new THREE.Fog(0x9ccfff, 24, 56);
     this.hemi = new THREE.HemisphereLight(0xdfefff, 0x5a7a3a, 1.1); scene.add(this.hemi);

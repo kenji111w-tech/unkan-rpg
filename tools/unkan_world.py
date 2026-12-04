@@ -98,8 +98,9 @@ def japan_map(stops):
         if mid not in stops: continue
         g[y][x] = 'D'; T = TOWNS['J1' if key == 'hq' else key]
         need = stops[mid]
-        ev = dict(x=x, y=y, type='exit', to=mid, label=T['city'], short=T['city'])
-        if need: ev.update(need=need, needmsg=f"（{T['city']}営業所へは、前の営業所を立て直してから行こう）")
+        lab = '東京湾岸' if key == 'P2' else T['city']
+        ev = dict(x=x, y=y, type='exit', to=mid, label=lab, short=lab)
+        if need: ev.update(need=need, needmsg=f"（{T['name']}へは、前の営業所を立て直してから行こう）")
         evs.append(ev); land[mid] = free_near(x, y)
     for i, (x, y) in enumerate(JP.SA):
         if g[y][x] in '=B':  # 道の上なら、となりの陸に寄せる
@@ -107,10 +108,10 @@ def japan_map(stops):
                 if g[y + dy][x + dx] in '.T': x, y = x + dx, y + dy; break
         g[y][x] = '='; evs.append(dict(x=x, y=y, type='building', id='sa', label='SA', short='SA'))
     fx, fy = JP.FERRY['src']; tx, ty = JP.FERRY['dst']
-    g[fy][fx] = '='; evs.append(dict(x=fx, y=fy, type='exit', to='japan', tx=tx, ty=ty, label='青森港 フェリー', short='フェリー', need='J4-boss',
+    g[fy][fx] = '='; evs.append(dict(x=fx, y=fy, type='exit', to='japan', tx=tx, ty=ty, label='青森港 フェリー', short='フェリー', need='J4-boss', rest=True,
         needmsg='（北海道行きのフェリー乗り場だ。青森営業所を立て直してから乗ろう）',
         say=['フェリーで津軽海峡をわたった。', ['テンコ', 'フェリーに乗っている時間は、原則として《休息期間》としてあつかえるんですよ。（くわしくは福岡で学びます）']]))
-    g[ty][tx] = '='; back = dict(x=tx, y=ty, type='exit', to='japan', tx=fx, ty=fy + 1, label='函館港 フェリー', short='フェリー', say=['フェリーで本州にもどった。'])
+    g[ty][tx] = '='; back = dict(x=tx, y=ty, type='exit', to='japan', tx=fx, ty=fy + 1, label='函館港 フェリー', short='フェリー', rest=True, say=['フェリーで本州にもどった。'])
     evs.append(back)
     # 着地点：フェリーは乗り場のとなりの道へ
     evs[-2]['tx'], evs[-2]['ty'] = free_near(tx, ty)
@@ -168,6 +169,15 @@ def build():
         Q.append(dict(next(q for q in Q if q['town'] == v['area']), id='ID-' + e, kind='situation', enemy=e, topic='identify', knowledge_id=kid, stage=4, pool='practice',
                       question=f"{v['name']}が立ちはだかった！ {T['name']}で学んだことが試される……。この魔物の弱点は？", choices=[v['weak']] + others, answer=0, hint='',
                       explanation=f"{T['name']}で学んだ「{v['weak']}」が弱点。", choice_explanations=['正しい。', 'ほかの営業所の範囲。', 'ほかの営業所の範囲。']))
+    # 本番模試の回（mock_set）：分野ごとに必要な数ずつ、1回目から順に割りあてる（足りない回は作らない）
+    import json as _j
+    parts = _j.load(open(os.path.join(H, '..', 'data', 'config', 'exam.json')))['forms']['honban']['parts']
+    import re as _r
+    by = {sj: sorted([q for q in Q if q['pool'] == 'mock' and q['subject'] == sj], key=lambda q: (int(_r.findall(r'\d+$', q['id'])[0]), q['id'])) for sj in parts}
+    nset = min(len(v) // parts[sj] for sj, v in by.items())
+    for sj, v in by.items():
+        for i, q in enumerate(v): q['mock_set'] = (i // parts[sj] + 1) if i // parts[sj] < nset else None
+    print('本番模試', nset, '回分')
     W = dict(maps=maps, start=dict(map='hq', x=8, y=8, night=False, inn=dict(map='hq', x=9, y=4)),
              stages=stages, enemies=enemies, mysteries={}, **ST.world(TOWNS, ORDER, ENEMIES))
     json.dump(W, open(os.path.join(H, '..', 'data', 'world.json'), 'w'), ensure_ascii=False, indent=1)

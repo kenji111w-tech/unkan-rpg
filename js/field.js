@@ -45,6 +45,7 @@ export class Field {
   async arrive() {
     const ev = this.eventAt(this.x, this.y);
     if (ev && (ev.type !== 'stage' || this.hooks.stageVisible(ev.id))) { this.held = null; this.busy = true; await this.hooks.onEvent(ev); this.busy = false; return; }
+    if (this.map.vehicle && this.hooks.onDrive) { this.busy = true; const stop = await this.hooks.onDrive(); this.busy = false; if (stop) { this.held = null; return; } }
     if (this.map.encounter) {
       const c = this.tile(this.x, this.y); const rate = this.map.encTiles && !this.map.encTiles.includes(c) ? 0 : c === '.' ? 1 / 12 : c === ',' ? 1 / 10 : c === '=' ? 1 / 40 : 0;
       if (Math.random() < rate) { this.held = null; this.busy = true; await this.hooks.onEncounter(); this.busy = false; }
