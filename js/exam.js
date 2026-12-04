@@ -65,7 +65,7 @@ export function runExam(layer, qs, form, resume = null) {
     const tick = () => { if (limit) { const l = left(); tm.textContent = `残り ${Math.floor(l / 60e3)}分${String(Math.floor(l / 1e3) % 60).padStart(2, '0')}秒`; if (l <= 0) end(true); } else tm.textContent = `経過 ${fmtMin((Date.now() - t0) / 1e3)}`; };
     const show = () => {
       const q = qs[cur], labels = ['A', 'B', 'C', 'D', 'E'];
-      prog.textContent = `問${cur + 1}／${qs.length}（${q.subject}）　答えた数 ${ans.filter(a => a !== null).length}`;
+      prog.textContent = `問${cur + 1}／${qs.length}　解答済み${ans.filter(a => a !== null).length}\n${q.subject}`; prog.style.whiteSpace = 'pre-line';
       body.innerHTML = '';
       body.appendChild(el('div', 'qtext', q.question));
       const list = el('div', 'choices');
