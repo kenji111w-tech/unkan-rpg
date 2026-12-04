@@ -4,6 +4,7 @@ import { setupNative, hideSplash, shareBackupFile } from './native.js';
 import { initUI, say, choose, prompt, toast, ask, hl, silhouetteRound, patrolRound } from './ui.js';
 import { PATROL, drawPatrol, PW, PH } from './patrol.js';
 import { MEETINGS, CHECKUPS } from './meeting.js';
+import { TENKO } from './tenko.js';
 import { Learn } from './learn.js';
 import { Sound } from './sound.js';
 import { makeTitle, TITLE_STYLES } from './titlescreen.js';
@@ -37,7 +38,7 @@ class Game {
     let use3d = true; try { const c = document.createElement('canvas'); use3d = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { use3d = false; }
     const FieldClass = use3d ? Field3D : Field;
     this.field = new FieldClass($('#field'), w, {
-      onEvent: ev => this.onEvent(ev), onEncounter: () => this.encounter(), onTalk: n => this.talk(n), news: (k, d, m) => this.news(k, d, m),
+      onEvent: ev => this.onEvent(ev), onEncounter: () => this.encounter(), onDrive: () => this.drive(), onTalk: n => this.talk(n), news: (k, d, m) => this.news(k, d, m),
       stageVisible: id => this.stageVisible(id), stageCleared: id => !!(this.state && this.state.cleared[id]),
       isNight: () => this.state && this.state.flags.night,
       headcount: () => this.headcount(),
@@ -139,8 +140,40 @@ class Game {
   }
   migrate() { const s = this.state; if (s.flags.tutorial) s.flags.menu = true; s.combo = s.combo || { n: 0, topics: [] }; s.zukan = s.zukan || {}; }
   // 会社の人数：章が進むと社員が増え、法令の義務も増える（10人→50人→200人超→1000人超）
-  headcount() { const c = (this.state && this.state.cleared) || {}; return c['E4-boss'] ? '1,000人超' : c['K4-boss'] ? '200人超' : c['S4-boss'] ? '50人' : '10人'; }
-  async growthNotice(boss) { const T = { 'S4-boss': ['ハタラク商事の社員が《50人》になった！', '常時50人以上 → 《衛生管理者》《産業医》の選任と《衛生委員会》が必要になる。'], 'K4-boss': ['ハタラク商事の社員が《200人》をこえた！', '常時200人をこえると → 衛生管理者は《2人》以上が必要になる。'], 'E4-boss': ['新しい工場ができて、社員が《1,000人》をこえた！', '常時1,000人をこえると → 衛生管理者のうち《1人は専任》、産業医は《専属》が必要になる。'] }[boss]; if (T) { await say(T.map(x => hl(x))); const nm = document.getElementById('mapname'); if (nm && this.field && this.field.map) nm.innerHTML = ''; nm.append(this.field.map.name, Object.assign(document.createElement('small'), { textContent: '社員' + this.headcount() })); } }
+  headcount() { return this.driveLabel(); }
+  // ---- 運転時間（世界地図）：1マス走るごとに15分。4時間までに合計30分以上の中断（休憩）が必要 ----
+  driveLabel() { const s = this.state; if (!s || !this.field || !this.field.map || !this.field.map.vehicle) return ''; const d = s.drive || 0, b = s.brk || 0; return `連続運転 ${Math.floor(d / 60)}時間${String(d % 60).padStart(2, '0')}分` + (b ? `・中断${b}分` : ''); }
+  updDrive() { const el = document.querySelector('#mapname small'); const t = this.driveLabel(); if (el) { el.textContent = t; el.classList.toggle('warn', (this.state.drive || 0) >= 210); } }
+  async drive() {
+    const s = this.state; s.drive = (s.drive || 0) + 15; this.dirty = true; this.updDrive();
+    if (!s.flags.driveIntro) { s.flags.driveIntro = true; await say(this.lines([['ゲン', '（無線）{n}、トラックで走ると《連続運転時間》がたまっていくぞ。画面の上に出ている時間だ。'], ['ゲン', '連続運転は《4時間》まで。4時間たつ前に、合計《30分以上》、運転を中断して休むんだ。1回の休みは、おおむね連続《10分以上》だぞ。'], ['ゲン', 'サービスエリア（SA）に寄れば休める。忘れるなよ。']])); }
+    if (s.drive === 210) { await say(this.lines([['ハンドル', '連続運転が3時間30分だ。次のSAで休もうぜ。']])); }
+    if (s.drive > 240) {
+      for (const m of Object.values(this.state.members)) m.hp = Math.max(1, Math.floor(m.hp * .7));
+      s.drive = 0; s.brk = 0; this.updDrive(); Sound.se && Sound.se('ng');
+      await say(this.lines(['……まぶたが重い。トラックが、ふらっと車線をはみ出した！', 'あわててハンドルを切った。みんなの体力がへった……。', ['ゲン', '（無線）連続運転が4時間をこえたぞ！ 4時間たつ前に、合計《30分以上》の中断をとるんだ。'], '（近くの道路わきに止めて、しっかり休んだ）']));
+      return true;
+    }
+    return false;
+  }
+  async restSA(ev) {
+    const s = this.state;
+    const v = await choose(`${ev.label || 'サービスエリア'}（${this.driveLabel()}）`, [{ label: '10分休む', value: '10' }, { label: '15分休む', value: '15' }, { label: '30分休む', value: '30', note: 'HPも少し回復' }]);
+    if (!v) return; const m = +v; s.brk = (s.brk || 0) + m; if (m >= 30) for (const p of Object.values(this.state.members)) p.hp = Math.min(p.mhp, p.hp + Math.ceil(p.mhp * .3));
+    if (s.brk >= 30) { s.drive = 0; s.brk = 0; this.updDrive(); await say(this.lines([`${m}分休んだ。中断が合計30分以上になった。`, '連続運転時間が0にもどった！'])); }
+    else { this.updDrive(); await say(this.lines([`${m}分休んだ。（中断の合計 ${s.brk}分）`, ['ハンドル', '中断は、1回おおむね《10分以上》なら分けてとれる。合計で《30分》になるまで休もうな。']])); }
+    this.dirty = true;
+  }
+  // 朝の乗務前点呼
+  async tenko() {
+    const s = this.state; const T = TENKO[(s.tenkoN = ((s.tenkoN || 0) + 1)) % TENKO.length];
+    if (!s.flags.tenkoIntro) { s.flags.tenkoIntro = true; await say(this.lines([['テンコ', '朝の《乗務前点呼》の時間ですよ。運転者が乗務する前に、《対面》（または決められた方法）で確かめます。'], ['テンコ', '確かめるのは、《酒気帯びの有無》《疾病・疲労・睡眠不足など》《日常点検》。それに運行の安全に必要な指示です。']])); }
+    const v = await choose(`朝の乗務前点呼\n📋 運転者：${T.who}\n${T.card.map(x => '・' + x.replace(/[《》]/g, '')).join('\n')}`, [{ label: '乗務させる', value: 'go' }, { label: '乗務させない', value: 'stop' }], { cancel: false });
+    const right = (v === 'go') === T.ok; Sound.se && Sound.se(right ? 'ok' : 'ng');
+    if (right) { s.gold += 10; this.dirty = true; }
+    await say(this.lines([right ? '○ 正しい判断！（10G）' : '× その判断は危ない……', ['テンコ', T.why]]));
+  }
+  async growthNotice(boss) { return; const T = { 'S4-boss': ['ハタラク商事の社員が《50人》になった！', '常時50人以上 → 《衛生管理者》《産業医》の選任と《衛生委員会》が必要になる。'], 'K4-boss': ['ハタラク商事の社員が《200人》をこえた！', '常時200人をこえると → 衛生管理者は《2人》以上が必要になる。'], 'E4-boss': ['新しい工場ができて、社員が《1,000人》をこえた！', '常時1,000人をこえると → 衛生管理者のうち《1人は専任》、産業医は《専属》が必要になる。'] }[boss]; if (T) { await say(T.map(x => hl(x))); const nm = document.getElementById('mapname'); if (nm && this.field && this.field.map) nm.innerHTML = ''; nm.append(this.field.map.name, Object.assign(document.createElement('small'), { textContent: '社員' + this.headcount() })); } }
   applyHeroLook() { // 主人公の見た目（男女）を、絵の hero に写す
     LOOKS._heroBase = LOOKS._heroBase || { ...LOOKS.hero }; const src = this.state && this.state.heroLook === 'heroF' ? LOOKS.heroF : LOOKS._heroBase;
     Object.keys(LOOKS.hero).forEach(k => delete LOOKS.hero[k]); Object.assign(LOOKS.hero, src); if (this.field && this.field.texCache) this.field.texCache = {};
@@ -163,7 +196,7 @@ class Game {
     lines.push(`ロードマップ（目安${this.story ? this.story.roadmap.reduce((a, x) => a + x[1], 0) : 70}時間）：` + this.roadmapLines().slice(0, 2).join('、'));
     lines.push(st.due ? `復習の時期が来た知識が${st.due}こあります。会社の敷地に「復活した魔物」として現れます。` : '今日の復習はありません。');
     const lb = Learn.d.lastBackup; const days = lb ? Math.floor((Date.now() - new Date(lb)) / 86400e3) : null;
-    if (st.answers > 0 && (days == null || days >= 14)) lines.push('しばらくバックアップをしていません。総務部窓口の「バックアップ」から書き出しておくと安心です。');
+    if (st.answers > 0 && (days == null || days >= 14)) lines.push('しばらくバックアップをしていません。事務所の「バックアップ」から書き出しておくと安心です。');
     await say(lines);
   }
 
@@ -270,7 +303,7 @@ class Game {
   async meterHelp() {
     const t = this.mapTown(), m = t ? this.meter(t) : null;
     await say([[this.guide(), hl(`出題メーターは、この場所の問題のうち、もう出会った問題が何%あるかを示します。いまは${m ? `${m.seen}問／${m.total}問で${m.pct}%` : '―'}です。`)],
-      [this.guide(), hl('立入調査（ボス）に挑めるのは80%を超えてから（メーターの白い線）。足りないときは、解決した現場で「特訓」をすると、まだ出会っていない問題が中心に出ます。')]]);
+      [this.guide(), hl('監査（ボス）に挑めるのは80%を超えてから（メーターの白い線）。足りないときは、解決した現場で「特訓」をすると、まだ出会っていない問題が中心に出ます。')]]);
   }
   // 特訓：まだ出会っていない問題を中心に戦う（その場所の現場の魔物と）
   async train(town) {
@@ -695,6 +728,7 @@ class Game {
     if (ev.type === 'exit') {
       if (this.field.mapId === this.world.start.map && !s.flags.tutorial) { await say(this.story ? this.story.mentor.notYet : s.flags.night ? '夜の外は危ない。夜が明けたら消防署へ行こう。' : '老師に会ってから旅立とう。消防署は村の左上だ。'); this.field.y += 1; return; }
       if (ev.need && !s.cleared[ev.need]) { await say(ev.needmsg || 'まだ先へは進めない。'); { const f = this.field, pv = f.prev || { x: f.x, y: f.y + 1 }; f.x = pv.x; f.y = pv.y; f.px = pv.x; f.py = pv.y; f.vec = null; } return; }
+      if (ev.say) await say(this.lines(ev.say));
       this.field.load(ev.to, ev.tx, ev.ty); s.map = ev.to;
       { const A = this.world.maps[ev.to].arrive; if (A && !s.flags['arr_' + ev.to]) { s.flags['arr_' + ev.to] = true; await say(this.lines(A)); } }
       if (this.story) return;
@@ -750,9 +784,10 @@ class Game {
       return;
     }
     if (ev.id === 'room') { await say(this.lines(ev.text || [ev.label + 'だ。'])); return; }
+    if (ev.id === 'sa') { await this.restSA(ev); return; }
     if (ev.id === 'inn') {
       const v = await choose(this.story ? (ev.label || '休憩室') : '宿屋「旅人のやすらぎ」', [{ label: this.story ? '休む（無料）' : '泊まる（無料）', value: 'stay' }]);
-      if (v) { this.healAll(); Sound.jingle('inn', this.mapBgm()); const P = [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([a, b]) => [ev.x + a, ev.y + b]).find(([a, b]) => this.field.canWalk(a, b)) || [ev.x, ev.y + 1]; s.lastInn = { map: this.field.mapId, x: P[0], y: P[1] }; await say(this.story ? 'ひと休みした。HPとMPが回復した！' : 'ぐっすり眠った。HPとMPが回復した！'); await this.letter(); }
+      if (v) { this.healAll(); s.drive = 0; s.brk = 0; Sound.jingle('inn', this.mapBgm()); const P = [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([a, b]) => [ev.x + a, ev.y + b]).find(([a, b]) => this.field.canWalk(a, b)) || [ev.x, ev.y + 1]; s.lastInn = { map: this.field.mapId, x: P[0], y: P[1] }; await say(this.story ? 'ひと晩休んだ。HPとMPが回復した！（休息期間をとったので、運転時間も0にもどった）' : 'ぐっすり眠った。HPとMPが回復した！'); await this.letter(); if (this.story && s.flags.tutorial) await this.tenko(); }
       return;
     }
     if (ev.id === 'shop') {
@@ -768,11 +803,11 @@ class Game {
       if (this.story) await this.joinAt(this.field.mapId); else if (this.field.mapId === 'town1' && !s.flags.hoan) await this.hoanJoin();
       while (true) {
         const v = await choose(ev.label || '役場', [
-          { label: '届出（記録をつける）', value: 'save' },
+          { label: this.story ? '記録をつける（セーブ）' : '届出（記録をつける）', value: 'save' },
           { label: 'バックアップ（書き出し・読み込み）', value: 'backup' },
         ]);
         if (!v) return;
-        if (v === 'save') { this.save(); await say(['届出を受け付けました。受付印を押した控えを受け取った。（記録をつけました）', '（学習の記録は、解くたびに自動で保存されています）']); }
+        if (v === 'save') { this.save(); await say([this.story ? '業務の記録をつけた。（セーブしました）' : '届出を受け付けました。受付印を押した控えを受け取った。（記録をつけました）', '（学習の記録は、解くたびに自動で保存されています）']); }
         if (v === 'backup') { const r = await this.backupMenu(); if (r === 'reset') { this.field.busy = false; return this.title(); } }
       }
     }
@@ -786,7 +821,7 @@ class Game {
   async stage(id) {
     const G = this.guide();
     const s = this.state, S = this.world.stages[id];
-    if (!s.flags.hoan) { await say(this.story ? '（まずは、この職場の総務部窓口で話を聞いてみよう）' : '（まずは消防署の予防課で話を聞いてみよう）'); this.field.y -= 0; return; }
+    if (!s.flags.hoan) { await say(this.story ? '（まずは、この営業所の事務所で話を聞いてみよう）' : '（まずは消防署の予防課で話を聞いてみよう）'); this.field.y -= 0; return; }
     const tw = id.split('-')[0], gated = this.world.stages[tw + '-boss'] && tw !== 'F';
     if (s.cleared[id]) {
       if (!gated || s.cleared[tw + '-boss']) { await say(`${S.name}の事件は解決した。`); return; }
@@ -801,7 +836,7 @@ class Game {
       if (m.pct < 80) {
         await say([[this.world.enemies[S.enemy].name, 'ふん……まだ未熟だな。そんな知識で、わしに勝てると思うのか。出直してこい！'],
           [G, hl(`この場所の問題に、まだ${m.pct}%しか出会っていません（${m.seen}問／${m.total}問）。80%を超えるまで、特訓して勉強し直しましょう。`)]]);
-        const v = await choose(`出題メーター ${m.pct}%（80%で立入調査に挑める）`, [{ label: '特訓する', note: 'まだ出会っていない問題が中心', value: 't' }, { label: '出題メーターの説明', value: 'h' }]);
+        const v = await choose(`出題メーター ${m.pct}%（80%で監査に挑める）`, [{ label: '特訓する', note: 'まだ出会っていない問題が中心', value: 't' }, { label: '出題メーターの説明', value: 'h' }]);
         if (v === 't') await this.train(tw); if (v === 'h') await this.meterHelp();
         return;
       }
@@ -820,7 +855,7 @@ class Game {
       const pts = Object.entries(this.world.stages).filter(([k, X]) => k.startsWith(town + '-') && !X.boss).map(([, X]) => X.core ? X.core[0][1] : X.lesson[X.lesson.length - 1][1]);
       const E = this.world.enemies[S.enemy];
       const c = await choose(`${G}「ボスに挑む前に、作戦会議をしますか？」`, [{ label: '作戦会議をする', value: 1 }, { label: 'すぐに挑む', value: 2 }], { cancel: false });
-      if (c === 1) await say([[G, 'この職場で学んだことを振り返りましょう。']].concat(pts.map(p => [G, hl(p)])).concat([[G, `${E.name}の弱点は「${E.weak}」に関わる知識のはずです。予告が出たら、落ち着いて思い出しましょう。`]]));
+      if (c === 1) await say([[G, 'この営業所で学んだことを振り返るぞ。']].concat(pts.map(p => [G, hl(p)])).concat([[G, `${E.name}の弱点は「${E.weak}」に関わる知識のはずです。予告が出たら、落ち着いて思い出しましょう。`]]));
     }
     if (id === 'F-4') Sound.bgm('sad'); // 老師の告白
     Learn.subject = this.subjectOf(id);
@@ -847,7 +882,7 @@ class Game {
     const lateM = id === 'Z3-boss' && this.story; // 最後の章は、ボスのあとの場面を先に見せてから謎の答え
     if (S.boss && M && M.after && !lateM) { s.flags['solved_' + town0] = true; await say(this.lines(M.after)); }
     if (S.boss && id[0] === 'R') return this.fireClear(id);
-    if (S.boss && this.story) { await this.growthNotice(id); const N = [[PATROL, 'じゅんし', '巡視できる職場'], [MEETINGS, 'いいんかい', '衛生委員会の会議'], [CHECKUPS, 'けんしん', '健診結果の判断']].filter(([L]) => L.some(x => x.need === id)).map(([L, m, t]) => `メニューの「${m}」に、新しい${t}が増えた！（${L.filter(x => x.need === id).map(x => x.name.replace(/^第\d回\s*/, '')).join('・')}）`); if (N.length) await say(N); }
+    if (S.boss && this.story) await this.growthNotice(id);
     if (S.boss && this.story) { const B = this.story.bossAfter[id]; if (B) { await say(this.lines(B.lines)); if (lateM && M && M.after) { s.flags['solved_' + town0] = true; await say(this.lines(M.after)); } (B.flags || []).forEach(f => s.flags[f] = true); if (B.party) { s.party = B.party.slice(); this.field.setParty ? this.field.setParty(s.party.slice(0, 2)) : (this.field.party = s.party.slice(0, 2)); } if (B.clearReport) await this.clearReport(); if (B.cleared) s.flags.cleared = true; if (B.choice) await this.storyChoice(B.choice); if (B.roll) await this.storyFinale(B); } Sound.bgm(this.mapBgm()); return; }
     if (S.boss) { await ({ 'L1-boss': () => this.ending(), 'L2-boss': () => this.ending2(), 'L3-boss': () => this.ending3(), 'D1-boss': () => this.ending4(), 'D2-boss': () => this.ending5(), 'D3-boss': () => this.ending6(), 'P1-boss': () => this.ending7(), 'P2-boss': () => this.ending8(), 'P3-boss': () => this.ending9(), 'P4-boss': () => this.ending10(), 'H1-boss': () => this.ending11(), 'H2-boss': () => this.ending12(), 'H3-boss': () => this.ending13(), 'H4-boss': () => this.ending14(), 'H5-boss': () => this.ending15(), 'H6-boss': () => this.ending16(), 'H7-boss': () => this.ending17(), 'H8-boss': () => this.ending18(), 'F-boss': () => this.finalBoss() })[id](); Sound.bgm(this.mapBgm()); return; } // しんみりした曲などのあとは、その場所の曲にもどす
     // ホアンの確認：そのステージの五肢択一から2問（未出題を優先）
@@ -860,7 +895,7 @@ class Game {
     const hero = s.members.hero, again = [];
     for (const q of qs) { const a = await ask(q, { title: `${G}の確認`, mode: 'stage', hint: { cost: 1, use: () => { if (hero.mp < 1) return false; hero.mp -= 1; return true; } } }); if (!a.correct || a.unsure || a.hint) again.push(q); }
     if (again.length) { await say([[G, 'まちがえた・迷ったところを、もう一度確かめましょう。']]); for (const q of again) await ask(q, { title: 'ふりかえり', mode: 'furikaeri' }); }
-    await say([[G, sn === '4' ? (town === 'Q1' ? 'タンク職人の依頼は、これで全部片づきました！ ゲンさんに知らせましょう。' : town === 'Q2' ? '倉庫番の依頼は、これで全部片づきました！ クラさんに知らせましょう。' : town[0] === 'D' ? '道をふさぐ魔物は片づきました。……奥の広間から、重い足音が聞こえます！' : (this.story ? 'この職場の4つの事件は、すべて解決しました。いよいよ立入調査の日です。準備ができたら、最後の現場へ！' : 'これで町の4つの事件はすべて解決……いや、町はずれに、大きな影が！')) : (this.story ? 'つぎの現場へ行きましょう。休憩室で休むのも忘れずに。' : 'つぎの現場へ行きましょう。宿屋で休むのも忘れずに。')]]);
+    await say([[G, sn === '4' ? (town === 'Q1' ? 'タンク職人の依頼は、これで全部片づきました！ ゲンさんに知らせましょう。' : town === 'Q2' ? '倉庫番の依頼は、これで全部片づきました！ クラさんに知らせましょう。' : town[0] === 'D' ? '道をふさぐ魔物は片づきました。……奥の広間から、重い足音が聞こえます！' : (this.story ? 'この職場の4つの事件は、すべて解決しました。いよいよ監査の日です。準備ができたら、最後の現場へ！' : 'これで町の4つの事件はすべて解決……いや、町はずれに、大きな影が！')) : (this.story ? 'つぎの現場へ行きましょう。休憩室で休むのも忘れずに。' : 'つぎの現場へ行きましょう。宿屋で休むのも忘れずに。')]]);
     if (id === 'Q2-4' && !s.flags.q2reward) { s.flags.q2reward = true; s.gold += 400; s.items.mizu = Math.min(9, (s.items.mizu || 0) + 3); await say(['（クラさんから、お礼が届いた）', `${this.world.items.mizu.name}3個と400ゴールドを手に入れた！`]); }
     if (id === 'Q1-4' && !s.flags.q1reward) { s.flags.q1reward = true; s.items.yakusou = Math.min(9, (s.items.yakusou || 0) + 5); s.items.mizu = Math.min(9, (s.items.mizu || 0) + 3); s.gold += 300; const I = this.world.items; await say(['（ゲンさんから、お礼が届いた）', `${I.yakusou.name}5個、${I.mizu.name}3個、300ゴールドを手に入れた！`]); }
   }
@@ -896,7 +931,7 @@ class Game {
       while (true) {
         const v = await choose('メニュー', [
           { label: 'つよさ', value: 'st' }, { label: 'なかま', value: 'nk', note: '口ぐせと覚え方' }, { label: 'とくぎ', value: 'sk' }, { label: 'ふくろ', value: 'bag' },
-          { label: 'きろく（学習）', value: 'rec' }, { label: 'にがて', value: 'weak' }, { label: 'ずかん', value: 'zk' }, { label: 'まものあて', value: 'mg', note: 'シルエットで名前当て' }, ...(this.story ? [{ label: 'じゅんし', value: 'pt', note: '職場の間違い探し' }, { label: 'いいんかい', value: 'mt', note: '衛生委員会の会議' }, { label: 'けんしん', value: 'hc', note: '健診結果の判断' }] : []), { label: 'せってい', value: 'set' }]);
+          { label: 'きろく（学習）', value: 'rec' }, { label: 'にがて', value: 'weak' }, { label: 'ずかん', value: 'zk' }, { label: 'まものあて', value: 'mg', note: 'シルエットで名前当て' }, ...(this.story ? [{ label: 'てんこ', value: 'tk', note: '乗務前点呼の練習' }] : []), { label: 'せってい', value: 'set' }]);
         if (!v) break;
         if (v === 'st') await say(this.state.party.map(id => { const m = this.state.members[id]; return `${m.name}　Lv${m.lv}　HP ${m.hp}/${m.mhp}　MP ${m.mp}/${m.mmp}　こうげき ${m.atk}　まもり ${m.def}`; }).concat([`所持金 ${this.state.gold}G`]));
         if (v === 'nk') await this.mates();
@@ -906,6 +941,7 @@ class Game {
         if (v === 'weak') await this.weakReport(false);
         if (v === 'zk') { const z = this.state.zukan; const ks = Object.keys(z).filter(k => z[k].defeated); await say(ks.length ? ks.map(k => `${this.world.enemies[k].name}（倒した数 ${z[k].defeated}）弱点：${z[k].weak || '？（物質識別で見抜くと記録される）'}`) : 'まだ魔物を倒していない。'); }
         if (v === 'mg') await this.monsterQuiz();
+        if (v === 'tk') await this.tenko();
         if (v === 'pt') await this.patrol();
         if (v === 'mt') await this.meeting();
         if (v === 'hc') await this.meeting(CHECKUPS, 'checkup', '健康診断の結果（どれを見る？）', '未判断');
@@ -932,14 +968,14 @@ class Game {
       P[m.id] = { best: Math.max(old.best, ok), perfect: old.perfect || perfect }; this.dirty = true;
       const L = [`結果：${ok}／${m.items.length}を正しく判断した` + (perfect ? '　★満点！' : '')];
       if (first) { s.gold += 100; L.push('はじめての満点！ ごほうびに 100G をもらった。'); }
-      L.push(['ドクター・ミマモリ', perfect ? '{n}さん、お見事です。' : 'まちがえたところは、もう一度開いて確かめましょう。']);
+      L.push(['ゲン', perfect ? '{n}さん、お見事です。' : 'まちがえたところは、もう一度開いて確かめましょう。']);
       await say(this.lines(L));
     }
   }
   // 職場巡視（間違い探し）：解決した職場の絵から、法令に合わない所を探す
   async patrol() {
     const s = this.state, P = s.patrol || (s.patrol = {});
-    if (!s.flags.patrolIntro) { s.flags.patrolIntro = true; this.dirty = true; await say(this.lines([['ドクター・ミマモリ', '衛生管理者は、少なくとも《毎週1回》、作業場を巡視します。産業医の巡視は、原則《毎月1回》です。'], ['ドクター・ミマモリ', '設備や作業のしかたに、衛生上の問題がないかを見て回るのです。{n}さん、職場の絵から、おかしい所を探してみましょう。'], '（正しくできている所をタップするとミス。ミス3回で終わり。全部見つけると「満点」）'])); }
+    if (!s.flags.patrolIntro) { s.flags.patrolIntro = true; this.dirty = true; await say(this.lines([['ゲン', '衛生管理者は、少なくとも《毎週1回》、作業場を巡視します。産業医の巡視は、原則《毎月1回》です。'], ['ゲン', '設備や作業のしかたに、衛生上の問題がないかを見て回るのです。{n}さん、職場の絵から、おかしい所を探してみましょう。'], '（正しくできている所をタップするとミス。ミス3回で終わり。全部見つけると「満点」）'])); }
     while (true) {
       const opts = PATROL.map(sc => { const ok = !sc.need || s.cleared[sc.need], r = P[sc.id]; return { label: sc.name, value: sc.id, disabled: !ok, note: !ok ? 'その職場を解決すると' : r ? (r.perfect ? '★満点' : `最高 ${r.best}／${sc.items.filter(i => i.bad).length}`) : '未巡視' }; });
       const v = await choose('職場巡視（どこを見る？）', opts); if (!v) return;
@@ -958,7 +994,7 @@ class Game {
   async monsterQuiz() {
     const E = this.world.enemies, z = this.state.zukan || {}, met = Object.keys(z).filter(k => z[k].defeated && E[k]);
     if (met.length < 4) { await say(`まものあては、魔物を4種類以上倒すと遊べる。（いま${met.length}種類）`); return; }
-    const AREA = this.story ? { S: 'からだの章', K: '法令の章', E: '労働衛生の章', Y: '新工場（有害業務）', Z: '工場の法令', t: '医務室' } : { L: '法令の国', D: '危険物施設の国', Q: '工事の現場', P: '物理・化学の国', H: '危険物の性質の国', F: '忘却の塔', R: '火の国', t: 'はじまりの野原' };
+    const AREA = this.story ? { J: '事業法の章', S: '車両法の章', D: '道交法の章', R: '労働時間の章', P: '実務の章', t: '点呼場' } : { L: '法令の国', D: '危険物施設の国', Q: '工事の現場', P: '物理・化学の国', H: '危険物の性質の国', F: '忘却の塔', R: '火の国', t: 'はじまりの野原' };
     const order = met.slice().sort(() => Math.random() - .5).slice(0, 10); let score = 0, right = 0;
     for (let i = 0; i < order.length; i++) {
       const id = order[i], ans = E[id].name;
@@ -1041,7 +1077,7 @@ class Game {
   async bag() {
     const v = await choose('ふくろ', [{ label: 'どうぐ', value: 'i' }, { label: '装備（見た目だけ）', value: 'e' }, { label: '知識', value: 'k' }, { label: '合言葉帳', value: 'a' }, { label: '事件の手帳', value: 'm' }, { label: '大事なもの', value: 'd' }]);
     if (v === 'i') await say(Object.entries(this.state.items).filter(([, n]) => n > 0).map(([k, n]) => `${this.world.items[k].name} ×${n}：${this.world.items[k].desc}`).concat(['（どうぐは戦闘中に使える）']));
-    if (v === 'e') await say(this.story ? 'スーツと社員証（見た目だけ。強さには影響しない）' : 'たびびとの服（見た目だけ。強さには影響しない）');
+    if (v === 'e') await say(this.story ? '作業着と社員証（見た目だけ。強さには影響しない）' : 'たびびとの服（見た目だけ。強さには影響しない）');
     if (v === 'k') {
       const got = Object.keys(Learn.d.review); if (!got.length) return say('まだ知識カードがない。');
       const groups = this.story ? {} : { '法令': [], '試験制度': [] };

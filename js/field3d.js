@@ -17,8 +17,36 @@ export function dir8(dx, dy) { const a = Math.atan2(dy, dx), k = ((Math.round(a 
 const FACE = { ul: 'left', dl: 'left', ur: 'right', dr: 'right' };
 const STEP_MS = 200;
 
+// トラック（世界地図で主人公の代わりに走る）：ツナグ運送の箱トラック
+function truckCanvas(dir, fr) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 384; const g = c.getContext('2d');
+  const R = (x, y, w, h, col, r = 6) => { g.fillStyle = col; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const wheel = (x, y, r) => { g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#9aa'; g.beginPath(); g.arc(x, y, r * .45, 0, 7); g.fill(); };
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(128, 372, 118, 12, 0, 0, 7); g.fill();
+  const by = fr ? 2 : 0;
+  if (dir === 'left' || dir === 'right') {
+    g.save(); if (dir === 'right') { g.translate(256, 0); g.scale(-1, 1); }
+    R(70, 170 + by, 182, 160, '#f4f6f8', 8); g.strokeStyle = '#8a96a0'; g.lineWidth = 4; g.strokeRect(72, 172 + by, 178, 156);
+    R(80, 230 + by, 160, 34, '#2a8a5a', 4); g.fillStyle = '#fff'; g.font = '900 30px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); if (dir === 'right') { g.translate(160, 248 + by); g.scale(-1, 1); g.fillText('ツナグ運送', 0, 0); } else g.fillText('ツナグ運送', 160, 248 + by); g.restore();
+    R(4, 220 + by, 70, 110, '#2f6fb0', 10); R(12, 230 + by, 44, 40, '#bfe3f5', 6); R(4, 300 + by, 70, 12, '#f0c419', 3);
+    R(0, 330, 256, 14, '#444', 3); wheel(40, 344, 26); wheel(150, 344, 26); wheel(205, 344, 26);
+    g.restore();
+  } else if (dir === 'down') {
+    R(36, 120 + by, 184, 120, '#f4f6f8', 8); g.strokeStyle = '#8a96a0'; g.lineWidth = 4; g.strokeRect(38, 122 + by, 180, 116);
+    R(44, 190 + by, 168, 150, '#2f6fb0', 14); R(58, 204 + by, 140, 60, '#bfe3f5', 8); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(70, 210 + by, 30, 48);
+    R(60, 290 + by, 136, 18, '#d8dde2', 4); for (let i = 0; i < 5; i++) { g.fillStyle = '#555'; g.fillRect(66 + i * 26, 294 + by, 16, 10); }
+    R(48, 316 + by, 34, 16, '#fff7c0', 6); R(174, 316 + by, 34, 16, '#fff7c0', 6); R(98, 318 + by, 60, 14, '#f0c419', 3);
+    wheel(64, 350, 22); wheel(192, 350, 22);
+  } else {
+    R(30, 130 + by, 196, 200, '#f4f6f8', 8); g.strokeStyle = '#8a96a0'; g.lineWidth = 5; g.strokeRect(32, 132 + by, 192, 196); g.beginPath(); g.moveTo(128, 132 + by); g.lineTo(128, 328 + by); g.stroke();
+    R(40, 300 + by, 30, 18, '#e0342a', 4); R(186, 300 + by, 30, 18, '#e0342a', 4); R(96, 306 + by, 64, 20, '#fff', 3); g.fillStyle = '#222'; g.font = '900 16px sans-serif'; g.textAlign = 'center'; g.fillText('ツナグ', 128, 322 + by);
+    R(24, 332, 208, 12, '#333', 3); wheel(64, 350, 22); wheel(192, 350, 22);
+  }
+  return c;
+}
 function charTexture(look, dir, fr = 0) {
   let c;
+  if (look === 'truck') { const t = new THREE.CanvasTexture(truckCanvas(dir, fr)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
   if (STYLE.dot) c = characterDot(look, dir, 40, 60, fr);
   else if (STYLE.soft) c = characterSoft(look, dir, fr);
   else { c = document.createElement('canvas'); c.width = 256; c.height = 384; drawCharacter(c.getContext('2d'), 256, 384, look, dir, true, fr); }
@@ -166,7 +194,7 @@ export class Field3D {
     // 人物（板に描いた絵を常にカメラへ向ける）
     const mkChar = look => this.mkChar(look);
     this.npcs = (this.map.npcs || []).map(n => { const g = mkChar(n.look); g.position.set(n.x, 0, n.y); return g; });
-    this.heroObj = mkChar('hero'); this.mateObj = this.party[1] ? mkChar(this.party[1]) : null;
+    this.heroObj = mkChar(this.map.vehicle ? 'truck' : 'hero'); this.mateObj = this.party[1] && !this.map.vehicle ? mkChar(this.party[1]) : null;
     const nm = document.getElementById('mapname'); if (nm) { const hc = this.hooks.headcount ? this.hooks.headcount() : ''; nm.innerHTML = ''; nm.append(this.map.name); if (hc) nm.append(Object.assign(document.createElement('small'), { textContent: '社員' + hc })); }
     this.placeParty(this.x, this.y, this.x, this.y + 1);
     this.px = x; this.py = y; this.vec = null; this.trail = [{ x, y: y + 1 }, { x, y }];
@@ -244,7 +272,7 @@ export class Field3D {
     const sh = new THREE.Mesh(new THREE.CircleGeometry(.28, 16), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .28 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .01; g.add(sh);
     g.userData = Object.assign(g.userData, { s, look }); this.scene.add(g); return g;
   }
-  setParty(list) { this.party = list.slice(0, 2); if (this.scene && this.party[1] && !this.mateObj) { this.mateObj = this.mkChar(this.party[1]); this.placeParty(this.x, this.y, this.prev.x, this.prev.y); } }
+  setParty(list) { this.party = list.slice(0, 2); if (this.scene && this.party[1] && !this.mateObj && !this.map.vehicle) { this.mateObj = this.mkChar(this.party[1]); this.placeParty(this.x, this.y, this.prev.x, this.prev.y); } }
   // ---------- 作り込んだ見た目（HD） ----------
   kindAt(i, j) { // 地面の種類：g=草 r=道 w=水 f=床
     const W = this.map.tiles[0].length, H = this.map.tiles.length;
@@ -547,7 +575,7 @@ export class Field3D {
     if (!force && fr === this.walkFrame && this.lastDir === this.dir) return; this.walkFrame = fr; this.lastDir = this.dir;
     const d = this.dir;
     const set = (obj, look, f) => { if (!obj) return; const m = obj.userData.s.material; const tx = this.tex(look, d, f); if (m.map !== tx) { m.map = tx; m.needsUpdate = true; } };
-    set(this.heroObj, 'hero', fr); set(this.mateObj, this.party[1], fr ? 3 - fr : 0);
+    set(this.heroObj, this.map.vehicle ? 'truck' : 'hero', fr); set(this.mateObj, this.party[1], fr ? 3 - fr : 0);
   }
   // 重い端末では影と画質を自動で下げる（最初の2秒ほどの速さで判断）
   perf(dt) {
@@ -557,6 +585,7 @@ export class Field3D {
   async arrive(noEnc = false) {
     const ev = this.eventAt(this.x, this.y);
     if (ev && (ev.type !== 'stage' || this.hooks.stageVisible(ev.id))) { this.held = null; this.vec = null; this.busy = true; await this.hooks.onEvent(ev); this.busy = false; return; }
+    if (this.map.vehicle && this.hooks.onDrive && !noEnc) { this.busy = true; const stop = await this.hooks.onDrive(); this.busy = false; if (stop) { this.held = null; this.vec = null; return; } }
     if (this.map.encounter && !noEnc) {
       const c = this.tile(this.x, this.y); const rate = this.map.encTiles && !this.map.encTiles.includes(c) ? 0 : c === '.' ? 1 / 12 : c === ',' ? 1 / 10 : c === '=' ? 1 / 40 : 0; // 職場では床（.）だけで出る
       if (Math.random() < rate) { this.held = null; this.vec = null; this.busy = true; await this.hooks.onEncounter(); this.busy = false; return; }

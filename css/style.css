@@ -180,4 +180,5 @@ textarea.inp { height: 160px; }
 .menu.top.mg { max-height: calc(100dvh - 20px - env(safe-area-inset-top)); z-index: 80; }
 
 #mapname small { display: block; font-size: 11px; opacity: .85; }
+#mapname small.warn { color: #ffb020; font-weight: 900; opacity: 1; font-size: 13px; }
 #mapname { max-width: 52%; }

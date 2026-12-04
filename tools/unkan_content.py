@@ -3,7 +3,7 @@
 import os, glob, json
 H = os.path.dirname(os.path.abspath(__file__))
 DV = '2026.12.04-proto'
-TOWNS, STAGES, ENEMIES, Q = {}, {}, {}, []
+TOWNS, STAGES, ENEMIES, Q, AIKO_L = {}, {}, {}, [], []
 ORDER = ['J1', 'J2', 'J3', 'J4', 'J5', 'S1', 'S2', 'D1', 'D2', 'D3', 'R1', 'R2', 'R3', 'P1', 'P2']
 SUBJ = dict(J='貨物自動車運送事業法', S='道路運送車両法', D='道路交通法', R='労働基準法', P='実務上の知識及び能力', V='導入')
 SRC = {
@@ -63,6 +63,10 @@ def ident(enemy, stage, kid, text, ch, ans, expl, ce, src='JIGYO', ref=''):
 def mock(id, kid, question, choices, ans, expl, cexp, src='JIGYO', ref='', town=None):
     """模試専用の4択（冒険では出ない）。"""
     _q(id, kid, 'mock', 0, 'mcq5', question, choices, ans, expl, cexp, '', src, ref, pool='mock', town=town)
+
+def AIKO(topic, word, ans):
+    """合言葉（ひっかけの読み方）：topic はその町の問題の topic、word は問題に出る言葉、ans は見分け方（1〜2文）。町あたり4〜5個。"""
+    AIKO_L.append(dict(id='AK%s%02d' % (_cur['town'], len([a for a in AIKO_L if a['town'] == _cur['town']]) + 1), town=_cur['town'], topic=topic, word=word, ans=ans))
 
 def load():
     for p in sorted(glob.glob(os.path.join(H, 'ut_*.py'))):

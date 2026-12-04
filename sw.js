@@ -2,7 +2,7 @@
 const VERSION = '0.0.1-proto';
 const CACHE = 'unkanrpg-' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.json', 'css/style.css', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'js/util.js', 'js/learn.js', 'js/sprites.js', 'js/art.js', 'js/ui.js', 'js/field.js', 'js/field3d.js', 'js/battle.js', 'js/exam.js', 'js/game.js', 'js/sound.js', 'js/titlescreen.js', 'js/native.js', 'js/patrol.js', 'js/meeting.js',
+  'js/util.js', 'js/learn.js', 'js/sprites.js', 'js/art.js', 'js/ui.js', 'js/field.js', 'js/field3d.js', 'js/battle.js', 'js/exam.js', 'js/game.js', 'js/sound.js', 'js/titlescreen.js', 'js/native.js', 'js/patrol.js', 'js/meeting.js', 'js/tenko.js',
   'vendor/three.module.min.js', 'data/world.json', 'data/questions.json', 'data/assets.json', 'data/config/exam.json', 'data/syllabus.json', 'data/aikotoba.json', 'data/characters.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => {

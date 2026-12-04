@@ -14,9 +14,11 @@ export const FORMS = {
   weak: { name: '苦手中心の練習模試（35問・時間制限なし）', parts: { '法令': 15, '物理・化学': 10, '性質・消火': 10 }, minutes: 0, weak: true },
 };
 
-export const CONF = { passRate: .6, totalRate: 0, recommend: { count: 3, rate: .8 } };
+export const CONF = { passRate: .6, totalRate: 0, minCorrect: null, recommend: { count: 3, rate: .8 } };
+// 科目ごとの合格の条件：minCorrect（最低の正解数）があればそれ、なければ passRate（割合）
+const subjOk = (sj, v) => CONF.minCorrect ? v.ok >= (CONF.minCorrect[sj] || 0) : v.ok / v.n >= CONF.passRate;
 export function applyConfig(c) { // data/config/exam.json の内容で上書きする
-  if (!c) return; if (c.passRate) CONF.passRate = c.passRate; if (c.totalRate) CONF.totalRate = c.totalRate; if (c.recommend) CONF.recommend = c.recommend;
+  if (!c) return; if (c.passRate) CONF.passRate = c.passRate; if (c.totalRate) CONF.totalRate = c.totalRate; if (c.recommend) CONF.recommend = c.recommend; if (c.minCorrect) CONF.minCorrect = c.minCorrect;
   for (const [k, f] of Object.entries(c.forms || {})) if (FORMS[k]) { Object.assign(FORMS[k], f); if (f.parts) FORMS[k].hidden = false; }
   for (const k of Object.keys(FORMS)) if (FORMS[k].hidden) delete FORMS[k]; // 設定にない形（第一種など）は出さない
 }
@@ -98,7 +100,7 @@ export function runExam(layer, qs, form, resume = null) {
         Learn.record(q, { correct: c, unsure: mark[i], hint: false, mode: 'mock', order: orders[i], ms: Math.round(ms / qs.length) }); });
       const pt = sj => (form.points || {})[sj] || 1; // 1問の配点（第一種は有害業務の範囲が8点、ほかは10点）
       const tot = Object.entries(by).reduce((a, [sj, v]) => [a[0] + v.ok * pt(sj), a[1] + v.n * pt(sj)], [0, 0]);
-      const pass = Object.values(by).every(v => v.ok / v.n >= CONF.passRate) && (!CONF.totalRate || tot[0] / Math.max(1, tot[1]) >= CONF.totalRate);
+      const pass = Object.entries(by).every(([sj, v]) => subjOk(sj, v)) && (!CONF.totalRate || tot[0] / Math.max(1, tot[1]) >= CONF.totalRate);
       const r = { day: studyDay(), // 日本時間の学習日（朝4時区切り）。UTCだと朝9時前が前日になってしまう
          form: form.name, by, pass, ms, timeUp, tot, first: !!form.mock, ids: qs.map(q => q.id), ok: qs.map((q, i) => ans[i] === q.answer), wrong: qs.map((q, i) => ({ q, a: ans[i] })).filter(x => x.a !== x.q.answer).map(x => ({ id: x.q.id, a: x.a })) };
       (Learn.d.mocks = Learn.d.mocks || []).push({ day: r.day, form: r.form, by, pass, ms, first: !!form.mock, set: form.set || null }); Learn.save();
@@ -110,10 +112,10 @@ export function runExam(layer, qs, form, resume = null) {
 
 export async function showResult(r, qById, where = null, areaOf = null) {
   const lines = [`【採点結果】${r.form}${r.timeUp ? '（時間切れ）' : ''}`];
-  for (const [sj, v] of Object.entries(r.by)) { const p = Math.round(v.ok / v.n * 100); lines.push(`${sj}：${v.ok}／${v.n}問（${p}%）${v.ok / v.n >= CONF.passRate ? '　合格ライン到達' : '　あと' + (Math.ceil(v.n * CONF.passRate - 1e-9) - v.ok) + '問'}`); }
+  for (const [sj, v] of Object.entries(r.by)) { const p = Math.round(v.ok / v.n * 100); lines.push(`${sj}：${v.ok}／${v.n}問（${p}%）${subjOk(sj, v) ? '　合格ライン到達' : '　あと' + (CONF.minCorrect ? (CONF.minCorrect[sj] || 0) - v.ok : Math.ceil(v.n * CONF.passRate - 1e-9) - v.ok) + '問'}`); }
   const pr = Math.round(CONF.passRate * 100), trr = Math.round(CONF.totalRate * 100);
   if (CONF.totalRate && r.tot) lines.push(`合計：${r.tot[0]}／${r.tot[1]}点（${Math.round(r.tot[0] / Math.max(1, r.tot[1]) * 100)}%）${r.tot[0] / Math.max(1, r.tot[1]) >= CONF.totalRate ? '　合格ライン到達' : `　合格ラインは${trr}%`}`);
-  lines.push(r.pass ? (CONF.totalRate ? `判定：合格！ すべての科目で${pr}%以上、合計も${trr}%以上です。` : `判定：合格！ すべての科目で${pr}%以上です。`) : (CONF.totalRate ? `判定：不合格……。科目ごとに${pr}%以上、かつ合計${trr}%以上が必要です。` : `判定：不合格……。1科目でも${pr}%に届かないと不合格です。`));
+  lines.push(CONF.minCorrect ? (r.pass ? `判定：合格！ 合計${trr}%以上で、どの分野も最低の正解数に届いています。` : `判定：不合格……。合計${trr}%以上、かつ各分野1問以上（${Object.entries(CONF.minCorrect).filter(([, n]) => n > 1).map(([k, n]) => `${k}は${n}問以上`).join('・')}）の正解が必要です。`) : r.pass ? (CONF.totalRate ? `判定：合格！ すべての科目で${pr}%以上、合計も${trr}%以上です。` : `判定：合格！ すべての科目で${pr}%以上です。`) : (CONF.totalRate ? `判定：不合格……。科目ごとに${pr}%以上、かつ合計${trr}%以上が必要です。` : `判定：不合格……。1科目でも${pr}%に届かないと不合格です。`));
   lines.push(`かかった時間：${fmtMin(r.ms / 1e3)}`);
   if (r.first) { const rc = recommend(); lines.push(rc.ok ? '初見模試を3回連続、どの科目も80%以上。推奨条件を満たしました。本番に挑戦しましょう！' : `推奨条件（初見模試3回連続・各科目80%以上）：直近${rc.n}回分で判定中。`); }
   await say(lines);
