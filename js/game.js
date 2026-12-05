@@ -197,7 +197,7 @@ class Game {
       const r = await runMini(M, { se: n => Sound.se(n), onMiss: kid => { if (this.qByKid.has(kid)) { Learn.updateReview(kid, { correct: false }); Learn.save(); } } });
       if (!r) { toast('途中でやめた（記録はしない）'); continue; }
       const b = s.miniBest[v];
-      if (!b || r.score > b.score) { s.miniBest[v] = { rank: r.rank, score: r.score }; this.dirty = true; toast(`★新記録 ${r.rank}・${r.score}点`, 2200); }
+      if (!b || 'DCBAS'.indexOf(r.rank) > 'DCBAS'.indexOf(b.rank) || (r.rank === b.rank && r.score > b.score)) { s.miniBest[v] = { rank: r.rank, score: r.score }; this.dirty = true; toast(`★新記録 ${r.rank}・${r.score}点`, 2200); }
     }
   }
   // 運行計画パズル：SAごとに休憩を決め、連続運転・拘束時間・到着時刻を守る
