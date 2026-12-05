@@ -26,7 +26,7 @@ export async function shareBackupFile(name, text) {
   const FS = P('Filesystem'), SH = P('Share'); if (!FS || !SH) return false;
   try {
     const r = await FS.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
-    await SH.share({ title: '衛生管理者RPG のバックアップ', files: [r.uri] });
+    await SH.share({ title: '運行管理者RPG のバックアップ', files: [r.uri] });
     return true;
   } catch (e) { return /cancel/i.test(String(e && e.message)); } // 共有をやめただけなら成功あつかい
 }

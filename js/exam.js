@@ -65,7 +65,7 @@ export function runExam(layer, qs, form, resume = null) {
     const tick = () => { if (limit) { const l = left(); tm.textContent = `残り ${Math.floor(l / 60e3)}分${String(Math.floor(l / 1e3) % 60).padStart(2, '0')}秒`; if (l <= 0) end(true); } else tm.textContent = `経過 ${fmtMin((Date.now() - t0) / 1e3)}`; };
     const show = () => {
       const q = qs[cur], labels = ['A', 'B', 'C', 'D', 'E'];
-      prog.textContent = `問${cur + 1}／${qs.length}　解答済み${ans.filter(a => a !== null).length}\n${q.subject}`; prog.style.whiteSpace = 'pre-line';
+      prog.textContent = `問${cur + 1}／${qs.length}　答えた数 ${ans.filter(a => a !== null).length}\n${q.subject}`; prog.style.whiteSpace = 'pre-line';
       body.innerHTML = '';
       body.appendChild(el('div', 'qtext', q.question));
       const list = el('div', 'choices');
@@ -88,6 +88,7 @@ export function runExam(layer, qs, form, resume = null) {
       const bk = el('button', 'exbtn', '問題に戻る'); bk.onclick = show;
       const fin = el('button', 'exbtn exfin', '採点する'); fin.onclick = async () => { const un = ans.filter(a => a === null).length; const ok = await choose(un ? `未回答が${un}問あります。採点しますか？（未回答は不正解）` : '採点しますか？', [{ label: '採点する', value: 1 }]); if (ok) end(false); };
       if (form.mock) { const ab = el('button', 'exbtn', '中断'); ab.onclick = async () => { const ok = await choose('中断すると、この回は判定に数えず、問題を見たので使用済みになります。中断しますか？', [{ label: '中断する', value: 1 }]); if (ok) end(false, true); }; nav.append(ab); }
+      else { const ab = el('button', 'exbtn', 'やめる'); ab.onclick = async () => { const ok = await choose('やめると、この回は採点も記録もしません。やめますか？', [{ label: 'やめる', value: 1 }]); if (ok) end(false, true); }; nav.append(ab); }
       nav.append(bk, fin);
     };
     let done = false;

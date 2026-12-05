@@ -83,7 +83,7 @@ def town_map(tid, tmpl, flip, wild):
     for n, c in zip(npcs, 'abc'): n['x'], n['y'] = spots[c]
     reach(tid, g, evs, next((e['x'], e['y']) for e in evs if e['type'] == 'exit'))
     return dict(arrive=T['arrive'], name=f"{T['name']}", tiles=[''.join(r) for r in g], encounter=True, encTiles=['.'],
-                indoor=None, modern=True, trucks=True, bgm='town_law', wild=wild, wildPre=wild[:1], events=evs, npcs=npcs)
+                indoor=None, modern=True, trucks=True, bgm='town_law', wild=wild, wildPre=['nemuke'], events=evs, npcs=npcs)
 
 
 def japan_map(stops):
@@ -136,7 +136,7 @@ def build():
         if e['type'] == 'exit' and e['to'] in maps:
             back = next(x for x in maps[e['to']]['events'] if x['type'] == 'exit'); e['tx'], e['ty'] = back['x'], back['y'] - 1
     maps['japan'] = dict(name='日本の高速道路', tiles=[''.join(r) for r in g], encounter=True, encTiles=['.', '='], vehicle=True,
-                         bgm='field', wild=wild_all, wildPre=wild_all[:1], events=evs, npcs=[],
+                         bgm='field', wild=wild_all, wildPre=['nemuke'], events=evs, npcs=[],
                          arrive=['トラックに乗りこんで、高速道路に出た。', '（町の名前の看板に入ると、営業所に着く。SAでは休憩できる）'])
     stages = {}
     for t in ORDER:
