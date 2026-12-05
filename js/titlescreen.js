@@ -56,13 +56,13 @@ function party(cv) {
 export function makeTitle(style, verText) {
   const t = el('div', 'titlescr t' + style);
   if (style === 'A') {
-    t.innerHTML = `<canvas class="fx"></canvas><div class="glow"></div>${FLAME}<div class="logo">運行管理者<small>RPG</small></div><div class="ribbon">～ツナグ運送～</div><div class="exam"><span>難易度 <b>★★★</b><i>☆☆</i></span><span>合格率 約41%<small>（令和8年度第1回・貨物）</small></span></div><div class="ver">${verText}</div>`;
+    t.innerHTML = `<canvas class="fx"></canvas><div class="glow"></div>${FLAME}<div class="logo">運行管理者<small>RPG</small></div><div class="ribbon">～ツナグ運送～</div><div class="exam"><div>難易度 <b>★★★</b><i>☆☆</i><span class="sep">｜</span>勉強期間 約4か月</div><div>合格率 約41%<small>（令和8年度第1回・貨物）</small></div></div><div class="ver">${verText}</div>`;
     requestAnimationFrame(() => particles(t.querySelector('.fx'), 'ember'));
   } else if (style === 'B') {
-    t.innerHTML = `<canvas class="fx"></canvas>${LAND}<div class="logo">運行管理者RPG</div><div class="sub">～ツナグ運送～</div>${crests()}<div class="exam"><span>難易度 <b>★★★</b><i>☆☆</i></span><span>合格率 約41%<small>（令和8年度第1回・貨物）</small></span></div><div class="ver">${verText}</div>`;
+    t.innerHTML = `<canvas class="fx"></canvas>${LAND}<div class="logo">運行管理者RPG</div><div class="sub">～ツナグ運送～</div>${crests()}<div class="exam"><div>難易度 <b>★★★</b><i>☆☆</i><span class="sep">｜</span>勉強期間 約4か月</div><div>合格率 約41%<small>（令和8年度第1回・貨物）</small></div></div><div class="ver">${verText}</div>`;
     requestAnimationFrame(() => particles(t.querySelector('.fx'), 'star'));
   } else {
-    t.innerHTML = `<canvas class="fx"></canvas><div class="banner"><div class="logo">運行管理者RPG</div><div class="sub">～ツナグ運送～</div></div><canvas class="party"></canvas><div class="ground"></div><div class="exam"><span>難易度 <b>★★★</b><i>☆☆</i></span><span>合格率 約41%<small>（令和8年度第1回・貨物）</small></span></div><div class="ver">${verText}</div>`;
+    t.innerHTML = `<canvas class="fx"></canvas><div class="banner"><div class="logo">運行管理者RPG</div><div class="sub">～ツナグ運送～</div></div><canvas class="party"></canvas><div class="ground"></div><div class="exam"><div>難易度 <b>★★★</b><i>☆☆</i><span class="sep">｜</span>勉強期間 約4か月</div><div>合格率 約41%<small>（令和8年度第1回・貨物）</small></div></div><div class="ver">${verText}</div>`;
     requestAnimationFrame(() => { particles(t.querySelector('.fx'), 'ember'); party(t.querySelector('.party')); });
   }
   return t;
