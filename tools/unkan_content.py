@@ -2,7 +2,7 @@
 # 町ファイルは下の関数（TOWN / STAGE / ENEMY / m5 / sit / ident / mock）だけを呼ぶ。
 import os, glob, json
 H = os.path.dirname(os.path.abspath(__file__))
-DV = '2026.12.04-proto'
+DV = '2026.12.06'
 TOWNS, STAGES, ENEMIES, Q, AIKO_L = {}, {}, {}, [], []
 ORDER = ['J1', 'J2', 'J3', 'J4', 'J5', 'S1', 'S2', 'D1', 'D2', 'D3', 'R1', 'R2', 'R3', 'P1', 'P2']
 SUBJ = dict(J='貨物自動車運送事業法', S='道路運送車両法', D='道路交通法', R='労働基準法', P='実務上の知識及び能力', V='導入')
