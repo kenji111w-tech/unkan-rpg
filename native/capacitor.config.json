@@ -1,0 +1,12 @@
+{
+  "appId": "jp.unkanrpg.app",
+  "appName": "運行管理者RPG",
+  "webDir": "www",
+  "backgroundColor": "#12603e",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "backgroundColor": "#12603e" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#12603e", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#12603e", "overlaysWebView": false }
+  }
+}
