@@ -174,7 +174,7 @@ def build():
     import json as _j
     parts = _j.load(open(os.path.join(H, '..', 'data', 'config', 'exam.json')))['forms']['honban']['parts']
     import re as _r
-    by = {sj: sorted([q for q in Q if q['pool'] == 'mock' and q['subject'] == sj], key=lambda q: (int(_r.findall(r'\d+$', q['id'])[0]), q['id'])) for sj in parts}
+    by = {sj: sorted([q for q in Q if q['pool'] == 'mock' and q['subject'] == sj and q['topic'] != '試験のしくみ'], key=lambda q: (int(_r.findall(r'\d+$', q['id'])[0]), q['id'])) for sj in parts}
     nset = min(len(v) // parts[sj] for sj, v in by.items())
     for sj, v in by.items():
         for i, q in enumerate(v): q['mock_set'] = (i // parts[sj] + 1) if i // parts[sj] < nset else None

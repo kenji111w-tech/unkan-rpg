@@ -25,7 +25,7 @@ export function applyConfig(c) { // data/config/exam.json の内容で上書き�
 // 出題できる問題：習ったステージの五肢択一だけ（教える前に問わない）
 export function examPool(questions, cleared, all = false) {
   const SJ = new Set(Object.values(FORMS).flatMap(f => Object.keys(f.parts)));
-  return questions.filter(q => q.kind === 'mcq5' && !q.call && q.pool === 'practice' && q.topic !== 'identify' && SJ.has(q.subject) &&
+  return questions.filter(q => q.kind === 'mcq5' && !q.call && q.pool === 'practice' && q.topic !== 'identify' && q.topic !== '試験のしくみ' && SJ.has(q.subject) &&
     (all || q.town === 'V0' || cleared[`${q.town}-${q.stage}`]));
 }
 
@@ -128,7 +128,7 @@ export async function showResult(r, qById, where = null, areaOf = null) {
   if (r.wrong.length && where) { // 次に学ぶ場所：まちがえた知識を教えている場所を、多い順に
     const cnt = {}; for (const w of r.wrong) { const p = where(qById[w.id].knowledge_id); if (p) cnt[p] = (cnt[p] || 0) + 1; }
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5);
-    if (top.length) await say(['【次に復習するとよい場所】'].concat(top.map(([p, n]) => `${p}（${n}問）`)).concat(['冒険の「にがて」や宿屋の手紙でも、まちがえた知識を復習できます。']));
+    if (top.length) await say(['【次に復習するとよい場所】'].concat(top.map(([p, n]) => `${p}（${n}問）`)).concat(['冒険の「にがて」や休憩室のメモでも、まちがえた知識を復習できます。']));
   }
   if (!r.wrong.length) return;
   const v = await choose(`まちがえた問題（${r.wrong.length}問）を見直しますか？`, [{ label: '見直す', value: 1 }, { label: 'あとで', value: 0 }], { cancel: false });
@@ -163,7 +163,7 @@ export function buildRetry(questions) {
   const last = {}; for (const a of Learn.d.answers) if (a.mode === 'mock') last[a.qid] = Math.max(last[a.qid] || 0, a.ts || 0);
   const out = [], old = Date.now() - 30 * 864e5;
   for (const [sj, n] of Object.entries(FORMS.retry.parts)) {
-    const cand = shuffle(questions.filter(q => q.pool === 'mock' && q.subject === sj));
+    const cand = shuffle(questions.filter(q => q.pool === 'mock' && q.subject === sj && q.topic !== '試験のしくみ'));
     cand.sort((a, b) => ((last[a.id] || 0) > old) - ((last[b.id] || 0) > old) || (last[a.id] || 0) - (last[b.id] || 0));
     out.push(...cand.slice(0, n));
   }

@@ -34,7 +34,7 @@ for t in C.ORDER:
     if t not in TOWNS: continue
     topics = {}
     for q in Q:
-        if q['town'] == t and q['pool'] == 'practice' and q['topic'] != 'identify':
+        if q['town'] == t and q['pool'] in ('practice', 'mock') and q['topic'] not in ('identify', '試験のしくみ'):
             topics.setdefault(q['topic'], set()).add(q['knowledge_id'])
     for tp, kids in topics.items():
         k = t[0]; n[k] = n.get(k, 0) + 1
