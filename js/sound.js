@@ -1,4 +1,4 @@
-// 音楽と効果音（ファイルを使わず、Web Audioでピコピコ音を鳴らす。曲はすべてオリジナル）
+// 音楽と効果音（Web Audioでピコピコ音を鳴らす。ボス曲だけはユーザーが作った曲の録音ファイル assets/bgm/boss.m4a）
 // 楽譜の書き方："音名オクターブ:長さ"（長さは8分音符の数）。r は休み。| は小節の区切り（読みやすさのためだけ）
 import { store } from './util.js';
 
@@ -31,9 +31,19 @@ const T = {
     drum: drums(8, 'k.h.s.h.') },
   dungeon: { tempo: 92, lead: 'E4:3 G4:1 F#4:2 r:2 | E4:2 B3:2 C4:4 | D4:3 F#4:1 E4:2 r:2 | D#4:6 r:2 | E4:3 G4:1 A4:2 B4:2 | C5:2 B4:2 A4:4 | G4:2 F#4:2 E4:2 D#4:2 | E4:6 r:2',
     bass: 'E2:8 | A1:8 | B1:8 | B1:8 | E2:8 | A1:8 | B1:8 | E2:8', drum: drums(8, 'k.......') },
-  battle: { tempo: 160, lead: 'A4:1 A4:1 C5:1 E5:1 A5:2 G5:1 E5:1 | F5:2 E5:1 D5:1 E5:4 | G4:1 G4:1 B4:1 D5:1 G5:2 F5:1 D5:1 | E5:2 D5:1 C5:1 B4:4 | A4:1 A4:1 C5:1 E5:1 A5:2 B5:1 C6:1 | B5:2 A5:1 G5:1 F5:2 E5:2 | D5:1 E5:1 F5:1 D5:1 E5:2 G#4:2 | A4:4 r:2 E5:2',
-    bass: pump('A2 F2 G2 E2 A2 F2 D2 A2'), drum: drums(8, 'k.h.s.hh') },
-  boss: { tempo: 150, lead: 'C5:1 C5:1 C5:1 Eb5:1 G5:2 F#5:2 | G5:1 F5:1 Eb5:1 D5:1 C5:4 | Ab4:1 Ab4:1 Ab4:1 C5:1 Eb5:2 D5:2 | B4:2 D5:2 G4:4 | C5:1 C5:1 C5:1 Eb5:1 G5:2 Bb5:2 | Ab5:2 G5:2 F5:2 Eb5:2 | D5:2 F5:2 B4:2 D5:2 | C5:4 G4:2 B4:2',
+  // ふつうの戦い（オリジナル。ボス曲に合わせた速いロック調：イ短調・160）
+  battle: { tempo: 160,
+    lead: 'A4:1 C5:1 E5:1 A5:1 G5:1 E5:1 C5:1 E5:1 | F5:2 E5:1 D5:1 C5:2 D5:2 | E5:1 E5:1 r:1 E5:1 G5:2 E5:2 | D5:3 C5:1 B4:4 | A4:1 C5:1 E5:1 A5:1 B5:1 A5:1 G5:1 A5:1 | F5:2 A5:2 C6:2 B5:2 | A5:1 G5:1 F5:1 E5:1 D5:2 G#4:2 | A4:6 r:2 | ' +
+      'C5:2 C5:1 D5:1 E5:2 G5:2 | F5:2 E5:2 D5:2 C5:2 | B4:2 B4:1 C5:1 D5:2 F5:2 | E5:4 G#4:4 | A4:1 B4:1 C5:1 D5:1 E5:2 A5:2 | G5:1 F5:1 E5:1 D5:1 C5:2 E5:2 | F5:2 D5:2 B4:2 G#4:2 | A4:4 E4:2 A4:2',
+    bass: pump('A1 F1 C2 E1 A1 F1 D2 A1 C2 F1 G1 E1 A1 C2 D2 E1'), drum: drums(16, 'k.hsk.hs') },
+  // 中ボス（現場の戦い。オリジナル：ニ短調・168）
+  midboss: { tempo: 168,
+    lead: 'D5:1 D5:1 A4:1 D5:1 F5:2 E5:2 | D5:1 C5:1 A4:1 C5:1 D5:4 | Bb4:1 Bb4:1 F4:1 Bb4:1 D5:2 C5:2 | A4:2 C#5:2 E5:4 | D5:1 F5:1 A5:1 D6:1 C6:2 A5:2 | Bb5:2 A5:1 G5:1 F5:2 E5:2 | G5:1 F5:1 E5:1 D5:1 C#5:2 A4:2 | D5:6 r:2 | ' +
+      'F5:2 F5:1 G5:1 A5:2 F5:2 | G5:2 G5:1 A5:1 Bb5:2 G5:2 | A5:1 G5:1 F5:1 E5:1 D5:2 F5:2 | E5:4 A4:4 | D5:1 E5:1 F5:1 G5:1 A5:2 D6:2 | C6:1 Bb5:1 A5:1 G5:1 F5:2 A5:2 | G5:2 E5:2 C#5:2 E5:2 | D5:4 A4:2 C#5:2',
+    bass: pump('D2 D2 Bb1 A1 D2 Bb1 A1 D2 F1 G1 D2 A1 D2 F1 A1 A1'), drum: drums(16, 'kkhs.khs') },
+  // ボス（ユーザーが作った曲の録音。前奏6秒のあと、6〜54秒をくり返す）。読み込めないときは boss_synth を鳴らす
+  boss: { file: 'assets/bgm/boss.m4a', loopStart: 6, loopEnd: 54, vol: 0.9, fallback: 'boss_synth' },
+  boss_synth: { tempo: 150, lead: 'C5:1 C5:1 C5:1 Eb5:1 G5:2 F#5:2 | G5:1 F5:1 Eb5:1 D5:1 C5:4 | Ab4:1 Ab4:1 Ab4:1 C5:1 Eb5:2 D5:2 | B4:2 D5:2 G4:4 | C5:1 C5:1 C5:1 Eb5:1 G5:2 Bb5:2 | Ab5:2 G5:2 F5:2 Eb5:2 | D5:2 F5:2 B4:2 D5:2 | C5:4 G4:2 B4:2',
     bass: pump('C2 C2 Ab1 G1 C2 F1 G1 C2'), drum: drums(8, 'k.hks.hs') },
   final: { tempo: 170, lead: 'D5:1 F5:1 A5:1 D6:1 C#6:2 A5:2 | Bb5:1 A5:1 G5:1 F5:1 E5:2 A4:2 | Bb4:1 D5:1 F5:1 Bb5:1 A5:2 F5:2 | G5:1 F5:1 E5:1 D5:1 C#5:4 | D5:1 F5:1 A5:1 D6:1 E6:2 C#6:2 | D6:2 A5:2 F5:2 D5:2 | G5:2 E5:2 A5:2 C#5:2 | D5:4 A4:2 C#5:2',
     bass: pump('D2 G1 Bb1 A1 D2 Bb1 A1 D2'), drum: drums(8, 'kshskshs') },
@@ -83,8 +93,25 @@ export const Sound = {
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + d + 0.01);
   },
   // 曲を鳴らす（同じ曲なら何もしない）。once の曲は終わったら then を鳴らす
+  bufs: {},
+  loadFile(url) { // 録音した曲を読み込む（1回だけ）
+    if (!this.bufs[url]) this.bufs[url] = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, ng) => this.ctx.decodeAudioData(ab, ok, ng))).catch(e => { this.bufs[url] = null; throw e; });
+    return this.bufs[url];
+  },
+  playFile(name, tr) {
+    this.stop(); this.lastBgm = name;
+    const cur = this.cur = { name, once: false, gain: this.ctx.createGain() }; cur.gain.gain.value = tr.vol || 1; cur.gain.connect(this.bgmGain);
+    this.loadFile(tr.file).then(buf => {
+      if (this.cur !== cur) return;
+      const s = this.ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+      s.loopStart = tr.loopStart || 0; s.loopEnd = Math.min(tr.loopEnd || buf.duration, buf.duration);
+      s.connect(cur.gain); s.start(this.ctx.currentTime + 0.03); cur.src = s;
+    }).catch(() => { if (this.cur === cur && tr.fallback) { this.cur = null; this.bgm(tr.fallback); this.lastBgm = name; } });
+  },
   bgm(name, then) {
     const tr = T[name]; if (!tr) return;
+    if (tr.file) { if (this.cur && this.cur.name === name) return; this.lastBgm = name; if (this.cur && this.cur.once) { this.after = name; return; } if (!this.prefs.bgm) return; if (!this.ctx) { this.want = name; return; } return this.playFile(name, tr); }
     if (!tr.once) { if (this.cur && this.cur.name === name && !this.cur.once) return; this.lastBgm = name; if (this.cur && this.cur.once) { this.after = name; return; } }
     if (!this.prefs.bgm) return;
     if (!this.ctx) { if (!tr.once) this.want = name; return; }
@@ -117,6 +144,7 @@ export const Sound = {
   jingle(name, back) { if (back) this.lastBgm = back; if (!this.prefs.bgm || !this.ctx) return; this.after = null; this.bgm(name, back || this.lastBgm); },
   stop() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (this.cur && this.cur.src) { const s = this.cur.src; setTimeout(() => { try { s.stop(); } catch (e) {} }, 300); }
     if (this.cur && this.ctx) { const g = this.cur.gain; g.gain.setValueAtTime(g.gain.value, this.ctx.currentTime); g.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.15); setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 400); }
     this.cur = null;
   },

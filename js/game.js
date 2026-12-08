@@ -980,7 +980,7 @@ class Game {
     await say(['目の前が真っ暗になった……。', this.story ? '気がつくと、休憩室で横になっていた。（失ったものはない）' : '気がつくと、宿屋で寝かされていた。（失ったものはない）', [this.guide(), '予告が出たら「たいさく」です。正体を見抜けば、再生も止まります。']]);
   }
   async battle(enemyId, opt) {
-    { const S = opt && opt.stageId && this.world.stages[opt.stageId]; Sound.bgm(/^enjou/.test(enemyId) ? 'final' : S && S.boss ? 'boss' : 'battle'); }
+    { const S = opt && opt.stageId && this.world.stages[opt.stageId]; Sound.bgm(/^enjou/.test(enemyId) ? 'final' : S && S.boss ? 'boss' : S ? 'midboss' : 'battle'); }
     $('#pad').classList.add('hide'); const ar = this.world.enemies[enemyId].area || ''; Learn.subject = ar === 'tutorial' ? '導入' : this.subjectOf(ar);
     const r = await new Battle(this).run(enemyId, opt); $('#pad').classList.remove('hide'); if (r === 'win') this.dirty = true;
     if (r === 'win') Sound.jingle('victory', this.mapBgm()); else Sound.bgm(this.mapBgm()); try { this.updateMeter(); } catch (e) {}
