@@ -50,3 +50,4 @@
 - 0.1.4：全886問を docs/FACTS.md と照合して review_status='verified'（unkan_world.py の REVIEWED）。新しい問題を足したら照合してから入れる。
 - 公開：GitHub Pages 有効（https://kenji111w-tech.github.io/unkan-rpg/、12/05 ユーザーが設定）（https://kenji111w-tech.github.io/unkan-rpg/ 予定）。
 - 2026-12-13 16:18 ユーザーの依頼で index.html の head に キュッポ工房のタグ（meta kyuppo-game＝unkan-rpg と https://kenji111w-tech.github.io/kit/kyuppo-brand.js）を入れた。作業場所からは github.io に届かないので、バーの表示は確かめられていない（アプリ自体はエラーなく動く）。
+- 2026-12-13 16:57 キュッポ工房の帯はタイトル画面だけに出すようにした（#other-games-slot に入る。ほかの画面では帯をかくし、右下の刻印も data-kyuppo-play で消す）。キットを手元に取って画面で確かめた（帯が出る・ほかの画面で消える）。 smoke・check_data 0。
