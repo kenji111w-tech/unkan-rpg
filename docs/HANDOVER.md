@@ -49,3 +49,4 @@
 - 0.1.3：魔物76体の描き分け（tools/unkan_art.py で小物・看板の文字を指定、art.js の u2 に小物を追加）。
 - 0.1.4：全886問を docs/FACTS.md と照合して review_status='verified'（unkan_world.py の REVIEWED）。新しい問題を足したら照合してから入れる。
 - 公開：GitHub Pages 有効（https://kenji111w-tech.github.io/unkan-rpg/、12/05 ユーザーが設定）（https://kenji111w-tech.github.io/unkan-rpg/ 予定）。
+- 2026-12-13 16:18 ユーザーの依頼で index.html の head に キュッポ工房のタグ（meta kyuppo-game＝unkan-rpg と https://kenji111w-tech.github.io/kit/kyuppo-brand.js）を入れた。作業場所からは github.io に届かないので、バーの表示は確かめられていない（アプリ自体はエラーなく動く）。
