@@ -23,3 +23,25 @@ REGIONS = [
 
 STUDY_GROUPS = [('貨物自動車運送事業法', ['J1', 'J2', 'J3', 'J4', 'J5']), ('道路運送車両法', ['S1', 'S2']), ('道路交通法', ['D1', 'D2', 'D3']),
                 ('労働基準法', ['R1', 'R2', 'R3']), ('実務上の知識及び能力', ['P1', 'P2'])]
+
+# 攻略サイトの図（ステージIDごと）。数字は docs/FACTS.md（改善基準告示、厚労省）で確かめたもの
+def _day_fig():
+    x0, w = 64, 270
+    X = lambda h: x0 + h * w / 24
+    rows = [('原則', 13, 11, '拘束13時間', '休息11時間'), ('最大', 15, 9, '拘束15時間', '休息9時間')]
+    o = ['<svg viewBox="0 0 340 100" role="img" aria-label="1日の拘束時間と休息期間" style="width:100%;max-width:520px;display:block;margin:8px auto">',
+         '<style>.s{font:11px sans-serif;fill:#333}.b{font:bold 12px sans-serif;fill:#222}.w{font:bold 11px sans-serif;fill:#222}</style>',
+         f'<text class="s" x="{x0}" y="12">始業から次の始業までの24時間</text>']
+    for i, (name, a, b, la, lb) in enumerate(rows):
+        y = 22 + i * 38
+        o.append(f'<text class="b" x="4" y="{y+17}">{name}</text>')
+        o.append(f'<rect x="{x0}" y="{y}" width="{X(a)-x0:.1f}" height="24" rx="4" fill="#f9d9b5" stroke="#8a5a1c"/>')
+        o.append(f'<rect x="{X(a):.1f}" y="{y}" width="{X(24)-X(a):.1f}" height="24" rx="4" fill="#bfe3e8" stroke="#2f6f7a"/>')
+        o.append(f'<text class="w" x="{(x0+X(a))/2:.1f}" y="{y+16}" text-anchor="middle">{la}</text><text class="w" x="{(X(a)+X(24))/2:.1f}" y="{y+16}" text-anchor="middle">{lb}</text>')
+    o.append('</svg>')
+    return ''.join(o)
+
+FIGURES = {
+    'R2-1': [('図：1日の拘束時間と休息期間', _day_fig(), '拘束は原則13時間、延ばしても15時間まで（14時間超は週2回までが目安）。休息は継続11時間以上に努め、9時間を下回らない。')],
+}
+FIGURES['P2-2'] = FIGURES['R2-1']
