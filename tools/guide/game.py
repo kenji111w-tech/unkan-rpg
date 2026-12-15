@@ -45,3 +45,10 @@ FIGURES = {
     'R2-1': [('図：1日の拘束時間と休息期間', _day_fig(), '拘束は原則13時間、延ばしても15時間まで（14時間超は週2回までが目安）。休息は継続11時間以上に努め、9時間を下回らない。')],
 }
 FIGURES['P2-2'] = FIGURES['R2-1']
+# 絵とたとえ（data/pics.json。ゲームの「絵で見る」と同じ絵）
+import json as _json, pathlib as _pl
+_R = _pl.Path(__file__).resolve().parents[2]
+_PICS = {f['id']: f for f in _json.loads((_R / 'data' / 'pics.json').read_text())}
+for _sid, _st in _json.loads((_R / 'data' / 'world.json').read_text())['stages'].items():
+    for _k in _st.get('pics', []):
+        _f = _PICS[_k]; FIGURES.setdefault(_sid, []).append((f"絵：{_f['name']}（{_f['short']}）", _f['svg'], f"イメージ：{_f['analogy']}　覚えるポイント：{_f['point']}"))

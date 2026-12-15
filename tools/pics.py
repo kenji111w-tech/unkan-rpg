@@ -1,0 +1,52 @@
+# 「絵で見る」の絵（自作の SVG）とたとえ → data/pics.json
+# 数字は docs/FACTS.md で確かめたものだけ（改善基準告示：厚労省 トラック運転者の労働時間等のページ・パンフレット）
+import json, pathlib
+
+W, H = 240, 150
+SKY, LINE = '#eef4fb', '#3a3a48'
+
+def svg(body, alt):
+    return f'<svg viewBox="0 0 {W} {H}" class="pic-svg" role="img" aria-label="{alt}"><rect width="{W}" height="{H}" fill="{SKY}"/>' + body + '</svg>'
+def label(x, y, t, size=11, col='#222', anchor='middle', bold=True):
+    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{"bold" if bold else "normal"}" font-family="sans-serif">{t}</text>'
+def seg(x, w, y, h, col, t='', tc='#fff', size=9):
+    return f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" fill="{col}" stroke="#fff" stroke-width="1"/>' + (label(x + w / 2, y + h / 2 + size * 0.38, t, size, tc) if t else '')
+
+PICS = []
+def add(id, group, name, short, analogy, point, body, src):
+    PICS.append(dict(id=id, group=group, name=name, short=short, analogy=analogy, point=point, svg=svg(body, name), src=src))
+
+# 1 拘束時間と休息期間（1日＝24時間の帯）
+x0, w = 10, 220; X = lambda h: x0 + w * h / 24
+DRV, WRK, RST, OFF = '#3b6aa8', '#7a9cc8', '#f2a33a', '#9ac48a'
+body = label(120, 14, '1日（24時間）の使い方の例', 10.5, '#1d3d6b')
+parts = [(0, 3, DRV, '運転'), (3, 4, WRK, '荷役'), (4, 5, RST, '休憩'), (5, 9, DRV, '運転'), (9, 10, WRK, '荷待ち'), (10, 13, DRV, '運転'), (13, 24, OFF, '休息期間')]
+for a, b, col, t in parts: body += seg(X(a), X(b) - X(a), 40, 26, col, t if b - a >= 3 else '', '#fff' if col != OFF else '#1f4a14', 9.5)
+body += ''.join(f'<rect x="{x}" y="22" width="9" height="9" fill="{c}"/>' + label(x + 12, 30, t, 8.5, '#333', 'start', False) for x, c, t in ((40, DRV, '運転'), (80, WRK, '荷役・荷待ち'), (150, RST, '休憩'), (186, OFF, '休息')))
+body += (f'<path d="M{X(0)} 74 v6 h{X(13)-X(0):.1f} v-6" fill="none" stroke="#b0301a" stroke-width="1.6"/>' + label(70, 94, '拘束時間 13時間以内', 10, '#b0301a')
+         + f'<path d="M{X(13):.1f} 74 v6 h{X(24)-X(13):.1f} v-6" fill="none" stroke="#2a7a2a" stroke-width="1.6"/>' + label(182, 94, '休息 継続11時間以上', 9, '#2a7a2a')
+         + label(120, 126, '休憩・荷待ちも拘束時間にふくむ', 10.5) + label(120, 142, '延長は最大15時間（14時間超は週2回まで）', 9.5, '#333', 'middle', False)
+         + label(X(0)+2, 76, '始業', 8, '#555', 'start', False) + label(X(13)+2, 76, '終業', 8, '#555', 'start', False))
+add('kosoku', '時間のきまり', '拘束時間と休息期間', '休憩もふくめて数える',
+    'お店の「営業時間」のように、仕事の始まり（始業）から終わり（終業）までを全部数えます。休憩や荷待ちの時間も、拘束時間にふくまれます。',
+    '1日の拘束時間は13時間以内（延長は最大15時間、14時間超は週2回までが目安）。休息期間は継続11時間以上を与えるよう努め、9時間を下回らない。',
+    body, '厚生労働省「トラック運転者の労働時間等の改善基準」（改善基準告示）のページ・パンフレット')
+
+# 2 連続運転時間（4時間で区切る）
+x0, w = 10, 220; X = lambda m: x0 + w * m / 270
+body = label(120, 16, '連続運転は4時間以内（中断は合計30分以上）', 10.5, '#1d3d6b')
+A = [(0, 90, DRV, '運転90分'), (90, 100, RST, ''), (100, 190, DRV, '運転90分'), (190, 200, RST, ''), (200, 260, DRV, '運転60分'), (260, 270, RST, '')]
+for a, b, col, t in A: body += seg(X(a), X(b) - X(a), 32, 24, col, t, '#fff', 9)
+body += label(120, 70, 'れい1：10分ずつ3回の休憩（合計30分）', 9.5, '#333', 'middle', False)
+B = [(0, 240, DRV, '運転4時間'), (240, 270, RST, '30分')]
+for a, b, col, t in B: body += seg(X(a), X(b) - X(a), 82, 24, col, t, '#fff' if col == DRV else '#5a3a00', 9)
+body += (label(120, 120, 'れい2：4時間運転したら30分休憩', 9.5, '#333', 'middle', False)
+         + label(120, 142, '1回の中断は、おおむね連続10分以上', 10.5, '#b0301a'))
+add('renzoku', '時間のきまり', '連続運転時間', '4時間ごとに合計30分',
+    '長い勉強のとちゅうでこまめに休むように、運転を4時間続けるまでに、合わせて30分以上は中断（原則は休憩）します。10分ずつに分けてもかまいません。',
+    '連続運転時間は4時間以内。運転の中断は1回おおむね連続10分以上、合計30分以上。中断は原則として休憩。',
+    body, '厚生労働省「トラック運転者の労働時間等の改善基準」（改善基準告示）のページ・パンフレット')
+
+out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
+out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
+print('wrote', len(PICS), 'pics ->', out)
