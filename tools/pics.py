@@ -115,6 +115,20 @@ add('nenkyu', '労働基準法', '年次有給休暇', '6か月で10日・6年6�
     '6か月継続勤務し全労働日の8割以上出勤で10日。1年6か月で11日、…、6年6か月以上で20日。使用者には時季変更権がある。',
     body, '労働基準法 第39条（docs/FACTS.md 216行）')
 
+# 8 休憩時間：労働時間6時間超で45分以上、8時間超で1時間以上（労基法34条、FACTS 209行）
+X = lambda h: 18 + h * 20
+body = label(120, 14, '働く時間と休憩', 11, '#1d3d6b')
+body += f'<line x1="{X(0)}" y1="104" x2="{X(10)}" y2="104" stroke="#3a3a48" stroke-width="1.4"/>'
+for h in (0, 6, 8, 10):
+    body += f'<line x1="{X(h)}" y1="100" x2="{X(h)}" y2="108" stroke="#3a3a48" stroke-width="1.2"/>' + label(X(h), 120, f'{h}時間', 8.5, '#333', 'middle', False)
+for a, b, col, t, sub in ((0, 6, '#cfe0f2', '休憩なしでもよい', '6時間まで'), (6, 8, '#f6c9a8', '45分以上', '6時間超'), (8, 10, '#f2a3a3', '1時間以上', '8時間超')):
+    body += f'<rect x="{X(a)}" y="58" width="{X(b) - X(a)}" height="34" fill="{col}" stroke="#fff" stroke-width="1.5"/>' + label((X(a) + X(b)) / 2, 76, t, 9.5 if b - a > 2 else 8, '#222') + label((X(a) + X(b)) / 2, 50, sub, 8.5, '#555', 'middle', False)
+body += label(120, 144, '6時間「ちょうど」なら45分はいらない', 9.5, '#b0301a')
+add('kyukei', '労働基準法', '休憩時間', '6時間超45分・8時間超1時間',
+    '長く走るほど、とちゅうで止まる時間がしっかり必要になるのと同じです。働く時間が長くなる区切りで、休憩の長さが増えます。',
+    '労働時間が6時間を超えるときは少なくとも45分、8時間を超えるときは少なくとも1時間の休憩を、労働時間の途中に与える。',
+    body, '労働基準法 第34条（docs/FACTS.md 209行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
