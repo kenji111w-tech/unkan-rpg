@@ -149,6 +149,20 @@ add('sekisai', '車のきまり', '最大積載量の求め方', '総重量か�
     '車両総重量＝車両重量＋乗車定員×55kg＋最大積載量。だから、最大積載量＝車両総重量−（車両重量＋乗車定員×55kg）。例：8,000kg−（3,890kg＋2人×55kg）＝4,000kg。',
     body, '国交省「一般的な指導及び監督の実施マニュアル（トラック事業者編）」（docs/FACTS.md 254行）')
 
+# 10 運行管理者の人数：事業用自動車÷30（切り捨て）＋1（FACTS 47行）
+body = label(120, 14, '車の数と運行管理者の人数', 11, '#1d3d6b')
+base = 98
+for i, (rng, n) in enumerate((('1〜29両', 1), ('30〜59両', 2), ('60〜89両', 3), ('90〜119両', 4))):
+    x = 18 + i * 54; h = n * 15
+    body += f'<rect x="{x}" y="{base - h}" width="44" height="{h}" fill="#3b6aa8" stroke="#2a4a7a" stroke-width="1"/>' + label(x + 22, base - h - 5, f'{n}人', 10.5, '#b0301a') + label(x + 22, base + 13, rng, 8.5, '#333', 'middle', False)
+body += f'<line x1="12" y1="{base}" x2="228" y2="{base}" stroke="#3a3a48" stroke-width="1.2"/>'
+body += label(120, 128, '車の数 ÷ 30（はしたは切り捨て）＋ 1', 10, '#1d3d6b')
+body += label(120, 144, 'トレーラの荷台（被けん引自動車）は数えない', 9, '#555', 'middle', False)
+add('unkankanri', '運行管理のきまり', '運行管理者の人数', '÷30（切り捨て）＋1',
+    '30両ごとに見守る人を1人ふやす、と考えます。車が1両でもあれば1人いて、30両になった時点で2人目が必要になります。',
+    '運行管理者の必要数＝営業所の事業用自動車（被けん引自動車を除く）の数÷30（端数切捨て）＋1 以上。例：80両→2＋1＝3人。',
+    body, '貨物自動車運送事業輸送安全規則 第18条第1項（docs/FACTS.md 47行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
