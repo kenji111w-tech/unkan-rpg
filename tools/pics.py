@@ -101,6 +101,20 @@ add('tenko', '点呼のきまり', '点呼の流れ', '前・中間・後',
     '業務前＝酒気帯び・疾病・疲労・睡眠不足、日常点検の実施または確認。業務後＝車両・道路・運行状況の報告、酒気帯び。中間＝前後とも対面等でできないとき途中で1回以上。アルコール検知器を使う。記録は1年保存。',
     body, '旅客自動車運送事業運輸規則／貨物自動車運送事業輸送安全規則 第7条（docs/FACTS.md B-4）')
 
+# 7 年次有給休暇：勤めた期間と日数（FACTS 216行で確かめた3つの点だけ）
+B = '#3b6aa8'
+body = label(120, 14, '勤めた期間で、年休の日数が増える', 10.5, '#1d3d6b')
+base = 112
+for x, days, t in ((30, 10, '6か月'), (86, 11, '1年6か月'), (188, 20, '6年6か月以上')):
+    h = days * 4
+    body += f'<rect x="{x}" y="{base - h}" width="34" height="{h}" fill="{B}" stroke="#2a4a7a" stroke-width="1"/>' + label(x + 17, base - h - 5, f'{days}日', 11, '#b0301a') + label(x + 17, base + 13, t, 8.5, '#333', 'middle', False)
+body += label(156, 96, '…', 16, '#555') + f'<line x1="18" y1="{base}" x2="232" y2="{base}" stroke="#3a3a48" stroke-width="1.4"/>'
+body += label(120, 142, '条件：6か月続けて勤め、8割以上出勤', 9.5, '#1d3d6b')
+add('nenkyu', '労働基準法', '年次有給休暇', '6か月で10日・6年6か月で20日',
+    '長く通うほど、もらえるお休みが階段のように増えていきます。まず6か月続けて、きちんと出勤した人がスタートラインに立てます。',
+    '6か月継続勤務し全労働日の8割以上出勤で10日。1年6か月で11日、…、6年6か月以上で20日。使用者には時季変更権がある。',
+    body, '労働基準法 第39条（docs/FACTS.md 216行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
