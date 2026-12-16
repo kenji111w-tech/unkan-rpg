@@ -129,6 +129,26 @@ add('kyukei', '労働基準法', '休憩時間', '6時間超45分・8時間超1�
     '労働時間が6時間を超えるときは少なくとも45分、8時間を超えるときは少なくとも1時間の休憩を、労働時間の途中に与える。',
     body, '労働基準法 第34条（docs/FACTS.md 209行）')
 
+# 9 最大積載量の求め方（FACTS 254行）：車両総重量＝車両重量＋人（定員×55kg）＋最大積載量
+body = label(120, 16, '車両総重量 8,000kg', 11, '#b0301a')
+x0, y0, h = 14, 34, 34; k = 212 / 8000
+parts = [(3890, '#7a7a88', '車両重量', '3,890kg'), (110, '#e08a2a', '', ''), (4000, '#3b6aa8', '最大積載量', '4,000kg')]
+x = x0
+for kg, col, t, v in parts:
+    w = kg * k
+    body += f'<rect x="{x:.1f}" y="{y0}" width="{w:.1f}" height="{h}" fill="{col}" stroke="#fff" stroke-width="1.2"/>'
+    if t: body += label(x + w / 2, y0 + 15, t, 9.5, '#fff') + label(x + w / 2, y0 + 28, v, 9, '#fff', 'middle', False)
+    x += w
+xp = x0 + 3890 * k + 110 * k / 2
+body += f'<line x1="{xp:.1f}" y1="{y0 + h}" x2="{xp:.1f}" y2="{y0 + h + 12}" stroke="#e08a2a" stroke-width="1.4"/>' + label(xp, y0 + h + 24, '乗る人 2人×55kg＝110kg', 9, '#8a3a10')
+body += f'<path d="M{x0} 30 v-5 h212 v5" fill="none" stroke="#b0301a" stroke-width="1.4"/>'
+body += label(120, 114, '最大積載量＝車両総重量−（車両重量＋定員×55kg）', 9, '#1d3d6b')
+body += label(120, 134, '8,000−（3,890＋110）＝4,000kg', 11, '#b0301a')
+add('sekisai', '車のきまり', '最大積載量の求め方', '総重量から車と人を引く',
+    'お弁当箱に入れられる重さの上限から、箱そのものの重さと、乗る人の重さを引いた残りが、積める荷物の重さです。人は1人55kgとして数えます。',
+    '車両総重量＝車両重量＋乗車定員×55kg＋最大積載量。だから、最大積載量＝車両総重量−（車両重量＋乗車定員×55kg）。例：8,000kg−（3,890kg＋2人×55kg）＝4,000kg。',
+    body, '国交省「一般的な指導及び監督の実施マニュアル（トラック事業者編）」（docs/FACTS.md 254行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
