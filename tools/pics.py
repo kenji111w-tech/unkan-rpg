@@ -455,6 +455,27 @@ add('toroku', '車のきまり', '登録・臨時運行・車検証', '15日・5
     '変更登録・移転登録は事由のあった日から15日以内に申請。永久抹消登録も15日以内。臨時運行許可の有効期間は5日を超えない（長期間の回送などは例外）、満了日から5日以内に許可証と番号標を返納。自動車検査証の有効期間は、貨物の運送の用に供する自動車は1年。初めて交付する検査証で車両総重量8t未満の貨物自動車は2年。',
     body, '道路運送車両法 第12条・第13条・第15条・第35条・第61条（docs/FACTS.md 140〜143・149・150行）')
 
+# 28 交通事故のときの措置（道路交通法72条1項、FACTS 189行）
+body = label(120, 13, '交通事故を起こしたとき', 10.5, '#1d3d6b')
+steps = [('すぐ止まる', '運転を停止', '#b0301a'), ('救護', '負傷者を救護', '#c8572a'), ('危険防止', '道路の危険を防ぐ', '#e0a030')]
+for i, (a, b, col) in enumerate(steps):
+    x = 4 + i * 79
+    body += f'<rect x="{x}" y="22" width="74" height="18" rx="4" fill="{col}"/>' + label(x + 37, 35, a, 8.5, '#fff')
+    body += label(x + 37, 52, b, 7.4, '#333', 'middle', False)
+    if i < 2:
+        body += f'<path d="M{x + 75} 27 L{x + 78} 31 L{x + 75} 35 Z" fill="#333"/>'
+body += '<rect x="6" y="62" width="228" height="80" rx="5" fill="#fff" stroke="#2f5fa0"/>'
+body += label(120, 77, '警察官に報告すること', 9, '#2f5fa0')
+items = ['日時と場所', '死傷者の数と負傷の程度', '損壊した物とその程度', '積載物', '講じた措置']
+for i, t in enumerate(items):
+    x = 16 if i < 3 else 128
+    y = 94 + (i if i < 3 else i - 3) * 15
+    body += label(x, y, '・' + t, 7.8, '#333', 'start', False)
+add('jiko', '道路交通法', '交通事故のときの措置', '止まる・救護・危険防止・報告',
+    '3つのボタンを左から順に押してから電話をかけるように、手順の順番で覚えます。',
+    '交通事故のときは、直ちに運転を停止し、負傷者を救護し、道路における危険を防止する。警察官に、日時・場所、死傷者の数と負傷の程度、損壊した物と程度、積載物、講じた措置を報告する。',
+    body, '道路交通法 第72条第1項（docs/FACTS.md 189行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
