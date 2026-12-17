@@ -189,6 +189,24 @@ add('kosokudo', '道路交通法', '高速道路の最高速度', '100・90・80
     '標識がないときの高速自動車国道の最高速度は、普通・準中型・大型乗用などが100km/h。大型貨物と特定中型貨物（車両総重量8t以上・最大積載量5t以上・定員11人以上）は90km/h（令和6年4月1日から80→90km/h）。トレーラ・大型特殊・三輪などは80km/h。',
     body, '道路交通法施行令 第27条、警察庁「高速道路における最高速度」（docs/FACTS.md 173・174行）')
 
+# 13 酒気帯びの基準と点数（道路交通法施行令 第44条の3、警視庁 点数一覧、FACTS 187・191行）
+body = label(120, 14, '呼気1Lあたりのアルコール', 10.5, '#1d3d6b')
+x0, sc = 14, 212 / 0.35
+def xv(v): return x0 + v * sc
+body += f'<rect x="{xv(0):.1f}" y="30" width="{xv(0.15) - xv(0):.1f}" height="24" fill="#c9d2de"/>'
+body += f'<rect x="{xv(0.15):.1f}" y="30" width="{xv(0.25) - xv(0.15):.1f}" height="24" fill="#e08a2a"/>' + label((xv(0.15) + xv(0.25)) / 2, 47, '13点', 11, '#fff')
+body += f'<rect x="{xv(0.25):.1f}" y="30" width="{xv(0.35) - xv(0.25):.1f}" height="24" fill="#b0301a"/>' + label((xv(0.25) + xv(0.35)) / 2, 47, '25点', 11, '#fff')
+for v, t in [(0, '0'), (0.15, '0.15mg'), (0.25, '0.25mg')]:
+    body += f'<line x1="{xv(v):.1f}" y1="26" x2="{xv(v):.1f}" y2="58" stroke="#3a3a48"/>' + label(xv(v), 70, t, 9, '#333', 'middle' if v else 'start')
+body += label((xv(0.15) + xv(0.35)) / 2, 86, '0.15mg以上が酒気帯び', 10, '#b0301a')
+body += '<rect x="14" y="96" width="212" height="46" rx="5" fill="#fff" stroke="#3b6aa8"/>'
+body += label(120, 112, '血液なら 1mLにつき0.3mg以上', 10, '#1d3d6b')
+body += label(120, 132, '酒酔い運転は 35点', 10, '#8a1e10')
+add('shuki', '道路交通法', '酒気帯びの基準と点数', '呼気0.15mg/L・血液0.3mg/mL',
+    '目盛りのついたものさしのように、呼気のアルコールの量で、酒気帯びになる線と点数の線が決まっています。',
+    '酒気帯び運転：呼気1Lにつき0.15mg以上、または血液1mLにつき0.3mg以上。基礎点数は呼気0.25mg未満13点、0.25mg以上25点。酒酔い運転は35点。',
+    body, '道路交通法施行令 第44条の3、警視庁「交通違反の点数一覧表」（docs/FACTS.md 187・191行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
