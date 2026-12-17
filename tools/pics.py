@@ -276,6 +276,22 @@ add('tokubetsu', '運行管理のきまり', '特別な指導の時間と時期'
     '事故惹起運転者：6時間以上、事故後に再び乗務する前（やむを得ない場合は乗務開始後1か月以内）。初任運転者：座学15時間以上（車両の点検を含む）＋実際に運転させる指導20時間以上、初めて乗務する前（やむを得ない場合は乗務開始後1か月以内）。初任運転者は、新たに雇い入れた者のうち過去3年間に他の事業者で運転者として常時選任されていなかった者。高齢運転者（65歳以上）：適齢診断の結果が出てから1か月以内。',
     body, '貨物自動車運送事業輸送安全規則 第10条、指導監督の指針 第2章（docs/FACTS.md 97・102〜105行）')
 
+# 18 一般道路の最高速度と合図（道路交通法施行令 第11条・第21条、FACTS 172・176行）
+body = '<rect x="0" y="40" width="150" height="40" fill="#b8bec8"/><rect x="150" y="10" width="40" height="100" fill="#b8bec8"/>'
+body += '<line x1="0" y1="60" x2="150" y2="60" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 6"/>'
+body += '<rect x="18" y="64" width="24" height="12" rx="3" fill="#3b6aa8"/><rect x="40" y="66" width="4" height="3" fill="#f2b632"/>'
+body += '<line x1="150" y1="34" x2="150" y2="86" stroke="#b0301a" stroke-width="1.5"/>' + label(146, 32, '交差点の手前の側端', 7.5, '#b0301a', 'end', False)
+body += '<path d="M44 90 h104" stroke="#b0301a" stroke-width="1.4"/><path d="M44 86 v8 M148 86 v8" stroke="#b0301a"/>' + label(96, 106, '30m手前で合図', 10, '#b0301a')
+body += label(8, 20, '右左折・転回', 9.5, '#1d3d6b', 'start')
+body += '<circle cx="215" cy="40" r="20" fill="#fff" stroke="#c8281e" stroke-width="4"/>' + label(215, 46, '60', 15, '#1d3d6b')
+body += label(215, 74, '一般道路', 8, '#333', 'middle', False) + label(215, 86, '（原付30）', 8, '#333', 'middle', False)
+body += '<rect x="8" y="116" width="224" height="30" rx="5" fill="#fff" stroke="#3b6aa8"/>'
+body += label(120, 136, '進路変更は 3秒前 に合図', 11, '#1d3d6b')
+add('aizu', '道路交通法', '一般道路の速度と合図', '60km/h・30m手前・3秒前',
+    '「曲がるのは距離、進路変更は時間」と覚えます。右左折・転回は30m手前、進路変更は3秒前です。',
+    '標識・標示がないときの一般道路の最高速度は、自動車60km/h、原動機付自転車30km/h。合図：右左折・転回はその地点の30m手前（交差点ではその手前の側端から30m）。進路変更は3秒前。',
+    body, '道路交通法施行令 第11条・第21条（docs/FACTS.md 172・176行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
