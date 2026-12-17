@@ -395,6 +395,26 @@ add('chusha', '道路交通法', '停車・駐車の禁止場所', '5m・10m・3
     '停車・駐車禁止：交差点の側端やまがりかどから5m以内、横断歩道の前後5m以内、安全地帯の前後10m以内、停留所の標示柱から10m以内（運行時間中）、踏切の前後10m以内など。駐車禁止：自動車用出入口から3m以内、道路工事区域の側端から5m以内、消防用機械器具の置場・防火水槽などから5m以内、消火栓などから5m以内、火災報知機から1m以内。',
     body, '道路交通法 第44条・第45条第1項（docs/FACTS.md 178・179行）')
 
+# 25 追越し禁止の場所（道路交通法30条、FACTS 177行）
+body = label(120, 13, '追越しをしてはいけない場所', 10.5, '#1d3d6b')
+places = [('まがりかど付近', ''), ('上り坂の頂上付近', ''), ('勾配の急な下り坂', '急な上り坂は含まない'), ('トンネル', '車両通行帯がない場合')]
+for i, (t, n) in enumerate(places):
+    y = 22 + i * 19
+    body += f'<rect x="8" y="{y}" width="104" height="16" rx="3" fill="#b0301a"/>' + label(60, y + 12, t, 8, '#fff')
+    if n:
+        body += label(118, y + 12, n, 7.5, '#555', 'start', False)
+body += '<line x1="8" y1="102" x2="232" y2="102" stroke="#c9d2de"/>'
+body += '<rect x="20" y="112" width="140" height="12" fill="#e8c27a"/>'
+body += '<rect x="160" y="106" width="22" height="24" fill="#888"/>' + label(171, 121, '交差点', 6.5, '#fff')
+body += '<line x1="20" y1="108" x2="20" y2="128" stroke="#b0301a" stroke-width="2"/>'
+body += label(90, 121, '手前の側端から30m以内', 8.5, '#b0301a')
+body += label(208, 114, '踏切・横断歩道', 7, '#333', 'middle', False) + label(208, 124, '自転車横断帯も', 7, '#333', 'middle', False)
+body += label(120, 145, '優先道路を通行中の交差点は除く', 7.5, '#555', 'middle', False)
+add('oikoshi', '道路交通法', '追越し禁止の場所', '急な下り坂・30m以内',
+    '道路地図に赤い印をつけるように、追越しできない場所を一つずつ覚えます。',
+    '追越し禁止の場所：道路のまがりかど付近、上り坂の頂上付近、勾配の急な下り坂、トンネル（車両通行帯がない場合）、交差点・踏切・横断歩道・自転車横断帯とその手前の側端から30m以内（優先道路を通行中の交差点を除く）。',
+    body, '道路交通法 第30条（docs/FACTS.md 177行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
