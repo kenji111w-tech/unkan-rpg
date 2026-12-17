@@ -207,6 +207,25 @@ add('shuki', '道路交通法', '酒気帯びの基準と点数', '呼気0.15mg/
     '酒気帯び運転：呼気1Lにつき0.15mg以上、または血液1mLにつき0.3mg以上。基礎点数は呼気0.25mg未満13点、0.25mg以上25点。酒酔い運転は35点。',
     body, '道路交通法施行令 第44条の3、警視庁「交通違反の点数一覧表」（docs/FACTS.md 187・191行）')
 
+# 14 事故の速報と事故報告書（自動車事故報告規則 第3条・第4条、FACTS 115・117行）
+body = label(120, 14, '事故のあと：速報と報告書', 10.5, '#1d3d6b')
+body += '<line x1="20" y1="40" x2="226" y2="40" stroke="#3a3a48" stroke-width="2"/><path d="M226 40 l-6 -4 v8z" fill="#3a3a48"/>'
+for x, t, col in [(20, '事故', '#8a1e10'), (80, '24時間以内', '#c8572a'), (196, '30日以内', '#3b6aa8')]:
+    body += f'<circle cx="{x}" cy="40" r="5" fill="{col}"/>' + label(x, 30, t, 9.5, col)
+body += '<rect x="34" y="52" width="92" height="62" rx="5" fill="#fff" stroke="#c8572a"/>'
+body += label(80, 66, '速報（電話等）', 9.5, '#c8572a')
+for i, t in enumerate(['死者2人以上', '重傷者5人以上', '負傷者10人以上', '酒気帯び運転 など']):
+    body += label(80, 79 + i * 10, t, 8, '#333', 'middle', False)
+body += '<rect x="138" y="52" width="92" height="62" rx="5" fill="#fff" stroke="#3b6aa8"/>'
+body += label(184, 66, '事故報告書', 9.5, '#3b6aa8') + label(184, 82, '3通', 12, '#3b6aa8')
+body += label(184, 96, '運輸支局長などを経由', 7.5, '#333', 'middle', False) + label(184, 107, '国土交通大臣へ', 7.5, '#333', 'middle', False)
+body += label(120, 132, '速報をしても、報告書は別に出す', 9.5, '#1d3d6b')
+body += label(120, 145, '救護義務違反は「知った日」から30日以内', 8.5, '#8a1e10', 'middle', False)
+add('jikohoukoku', '事故のきまり', '事故の速報と報告書', '24時間以内・30日以内に3通',
+    '電話で「すぐ知らせる」のが速報、書類で「くわしく書いて出す」のが報告書です。速報をしても報告書は別に出します。',
+    '速報：死者2人以上、重傷者5人以上、10人以上の負傷者、危険物等の漏えい（転覆・衝突等によるもの）、酒気帯び運転の事故などは24時間以内に電話等で。事故報告書：事故のあった日から30日以内に3通を、運輸監理部長または運輸支局長を経由して国土交通大臣へ（救護義務違反は知った日から）。',
+    body, '自動車事故報告規則 第3条・第4条（docs/FACTS.md 115・117行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
