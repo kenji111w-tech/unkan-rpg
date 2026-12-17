@@ -436,6 +436,25 @@ add('nimotsu', '道路交通法', '積載物の大きさ', '長さ・幅は1.2�
     '積載物の長さは自動車の長さにその1/10を加えた長さ→2/10（1.2倍）、幅は自動車の幅に2/10を加えた幅（1.2倍）、高さは3.8m（一部2.5m）から積載場所の高さを引いたもの。はみ出しは前後とも長さの1/10、左右は幅の1/10まで。',
     body, '道路交通法施行令 第22条（docs/FACTS.md 181行）')
 
+# 27 登録と検査の日数（道路運送車両法 12条・13条・15条・35条・61条、FACTS 140〜143・149・150行）
+body = label(120, 13, '登録・臨時運行・車検証の数字', 10.5, '#1d3d6b')
+cards = [('変更登録', '15日以内', '#2f5fa0'), ('移転登録', '15日以内', '#2f5fa0'), ('永久抹消登録', '15日以内', '#7a5aa8')]
+for i, (a, b, col) in enumerate(cards):
+    x = 6 + i * 77
+    body += f'<rect x="{x}" y="20" width="73" height="16" rx="4" fill="{col}"/>' + label(x + 36.5, 32, a, 8 if len(a) > 4 else 8.5, '#fff')
+    body += f'<rect x="{x}" y="36" width="73" height="20" rx="4" fill="#fff" stroke="{col}"/>' + label(x + 36.5, 50, b, 9.5, col)
+body += label(120, 68, '事由があった日から申請する', 7.5, '#555', 'middle', False)
+body += '<rect x="6" y="76" width="228" height="26" rx="4" fill="#fff" stroke="#c8572a"/>'
+body += label(14, 88, '臨時運行許可', 8.5, '#c8572a', 'start') + label(14, 98, '有効期間は5日まで・満了から5日以内に返納', 7.2, '#333', 'start', False)
+body += '<rect x="6" y="108" width="228" height="34" rx="4" fill="#fff" stroke="#2f6a28"/>'
+body += label(14, 120, '自動車検査証の有効期間', 8.5, '#2f6a28', 'start')
+body += label(14, 131, '貨物の自動車は1年', 7.5, '#333', 'start', False)
+body += label(14, 140, '初めての交付で車両総重量8t未満の貨物自動車は2年', 7.2, '#333', 'start', False)
+add('toroku', '車のきまり', '登録・臨時運行・車検証', '15日・5日・1年',
+    'カレンダーに「15」「5」「1年」の印をつけるように、手続きごとの日数を覚えます。',
+    '変更登録・移転登録は事由のあった日から15日以内に申請。永久抹消登録も15日以内。臨時運行許可の有効期間は5日を超えない（長期間の回送などは例外）、満了日から5日以内に許可証と番号標を返納。自動車検査証の有効期間は、貨物の運送の用に供する自動車は1年。初めて交付する検査証で車両総重量8t未満の貨物自動車は2年。',
+    body, '道路運送車両法 第12条・第13条・第15条・第35条・第61条（docs/FACTS.md 140〜143・149・150行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
