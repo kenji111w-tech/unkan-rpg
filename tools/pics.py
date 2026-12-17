@@ -326,6 +326,24 @@ add('kenchiki', '点呼のきまり', 'アルコール検知器', '営業所ご�
     'アルコール検知器を営業所ごとに備え、常時有効に保持する。酒気帯びの確認は目視等に加え、営業所の検知器を使う。点呼の記録（点呼した者・受けた者の氏名、車両の登録番号等、日時、方法など）は1年間保存。',
     body, '貨物自動車運送事業輸送安全規則 第7条（docs/FACTS.md 74・75行）')
 
+# 21 停止距離と制動距離の例（国交省マニュアル、交通事故総合分析センター資料、FACTS）
+body = label(120, 13, '停止距離＝空走距離＋制動距離', 10.5, '#1d3d6b')
+body += '<rect x="10" y="20" width="60" height="18" fill="#e08a2a"/>' + label(40, 33, '空走距離', 9, '#fff')
+body += '<rect x="70" y="20" width="160" height="18" fill="#b0301a"/>' + label(150, 33, '制動距離', 9, '#fff')
+body += label(40, 50, '危険を感じて', 7.5, '#444', 'middle', False) + label(40, 60, 'きき始めるまで', 7.5, '#444', 'middle', False)
+body += label(150, 50, 'きき始めてから止まるまで', 7.5, '#444', 'middle', False)
+body += label(8, 78, '制動距離の例（定量10t車）', 9, '#1d3d6b', 'start')
+k = 118 / 70.3
+rows = [('40km/h', 13.3, '#5a8ac0'), ('80km/h', 50.3, '#3b6aa8'), ('80km/h・14t積み', 58.9, '#c8572a'), ('80km/h・18t積み', 70.3, '#b0301a')]
+for i, (t, v, col) in enumerate(rows):
+    y = 84 + i * 16
+    body += label(8, y + 10, t, 7.5, '#333', 'start', False)
+    body += f'<rect x="76" y="{y}" width="{v * k:.1f}" height="12" rx="2" fill="{col}"/>' + label(80 + v * k, y + 10, f'約{v}m', 8, col, 'start')
+add('teishi', '運転のきまり', '停止距離と制動距離', '空走＋制動・80km/hで約50m',
+    'ものさしを2本つなぐように、空走距離と制動距離を足したものが停止距離です。',
+    '停止距離＝空走距離（危険を感じてからブレーキがきき始めるまで）＋制動距離（きき始めてから止まるまで）。制動距離の例（定量10t車）：40km/hで約13.3m、80km/hで約50.3m。過積載で長くなり、80km/hで14t積みは約58.9m、18t積みは約70.3m。',
+    body, '国交省「一般的な指導及び監督の実施マニュアル（トラック事業者編）本編」、交通事故総合分析センター資料（docs/FACTS.md 251・288行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
