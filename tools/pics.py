@@ -415,6 +415,27 @@ add('oikoshi', '道路交通法', '追越し禁止の場所', '急な下り坂�
     '追越し禁止の場所：道路のまがりかど付近、上り坂の頂上付近、勾配の急な下り坂、トンネル（車両通行帯がない場合）、交差点・踏切・横断歩道・自転車横断帯とその手前の側端から30m以内（優先道路を通行中の交差点を除く）。',
     body, '道路交通法 第30条（docs/FACTS.md 177行）')
 
+# 26 積載物の大きさとはみ出し（道路交通法施行令22条・保安基準2条、FACTS 152・181行）
+body = label(120, 13, '積んでよい荷物の大きさ', 10.5, '#1d3d6b')
+body += '<rect x="48" y="38" width="144" height="18" fill="#e0a030"/>' + label(110, 51, '荷物', 9, '#5a3a00')
+body += '<rect x="60" y="56" width="120" height="12" fill="#7a8aa0"/>' + '<rect x="152" y="46" width="28" height="22" rx="3" fill="#3b6aa8"/>'
+body += '<circle cx="80" cy="72" r="7" fill="#333"/><circle cx="166" cy="72" r="7" fill="#333"/>'
+for x in (60, 180):
+    body += f'<line x1="{x}" y1="22" x2="{x}" y2="86" stroke="#555" stroke-dasharray="2 2"/>'
+body += '<line x1="48" y1="34" x2="60" y2="34" stroke="#b0301a" stroke-width="2"/>' + '<line x1="180" y1="34" x2="192" y2="34" stroke="#b0301a" stroke-width="2"/>'
+body += label(34, 37, "1/10", 8, '#b0301a') + label(206, 37, "1/10", 8, '#b0301a')
+body += '<line x1="60" y1="84" x2="180" y2="84" stroke="#555"/>'
+body += label(120, 95, '車の長さ', 7.5, '#555', 'middle', False)
+rows = [('長さ', '車の長さ × 1.2 まで（前後のはみ出しは各1/10）'), ('幅', '車の幅 × 1.2 まで（左右のはみ出しは各1/10）'), ('高さ', '3.8m − 積載場所の高さ（一部2.5m）')]
+for i, (a, b) in enumerate(rows):
+    y = 108 + i * 15
+    body += f'<rect x="8" y="{y - 10}" width="30" height="13" rx="3" fill="#2f5fa0"/>' + label(23, y, a, 7.5, '#fff')
+    body += label(44, y, b, 7.4, '#333', 'start', False)
+add('nimotsu', '道路交通法', '積載物の大きさ', '長さ・幅は1.2倍まで',
+    '荷台からはみ出す荷物にものさしを当てるように、長さ・幅・高さの上限を順に確かめます。',
+    '積載物の長さは自動車の長さにその1/10を加えた長さ→2/10（1.2倍）、幅は自動車の幅に2/10を加えた幅（1.2倍）、高さは3.8m（一部2.5m）から積載場所の高さを引いたもの。はみ出しは前後とも長さの1/10、左右は幅の1/10まで。',
+    body, '道路交通法施行令 第22条（docs/FACTS.md 181行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
