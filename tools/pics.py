@@ -292,6 +292,24 @@ add('aizu', '道路交通法', '一般道路の速度と合図', '60km/h・30m�
     '標識・標示がないときの一般道路の最高速度は、自動車60km/h、原動機付自転車30km/h。合図：右左折・転回はその地点の30m手前（交差点ではその手前の側端から30m）。進路変更は3秒前。',
     body, '道路交通法施行令 第11条・第21条（docs/FACTS.md 172・176行）')
 
+# 19 日常点検と定期点検（道路運送車両法 第47条の2・第48条、FACTS 144・145行）
+body = label(120, 13, '事業用自動車の点検', 10.5, '#1d3d6b')
+body += '<rect x="8" y="20" width="224" height="50" rx="5" fill="#fff" stroke="#5a9a4a"/>'
+body += label(16, 36, '日常点検', 10, '#2f6a28', 'start') + label(84, 36, '1日1回・その運行の開始前', 9.5, '#222', 'start')
+for i in range(14):
+    x = 17 + i * 15
+    body += f'<rect x="{x:.1f}" y="46" width="12" height="16" rx="2" fill="#5a9a4a"/>'
+body += '<rect x="8" y="78" width="224" height="50" rx="5" fill="#fff" stroke="#3b6aa8"/>'
+body += label(16, 94, '定期点検', 10, '#1d3d6b', 'start') + label(84, 94, '3か月ごと', 10, '#222', 'start')
+for i in range(4):
+    x = 16 + i * 54
+    body += f'<rect x="{x}" y="104" width="50" height="16" rx="2" fill="#dfe6ef"/>' + f'<circle cx="{x + 46}" cy="112" r="5" fill="#3b6aa8"/>'
+body += label(120, 144, '車両総重量8t以上の自家用貨物車なども3か月ごと', 8.5, '#1d3d6b', 'middle', False)
+add('tenken', '車のきまり', '日常点検と定期点検', '1日1回運行前・3か月ごと',
+    '朝の身じたくのように毎日たしかめるのが日常点検、季節ごとに大そうじをするように3か月ごとに行うのが定期点検です。',
+    '日常点検：事業用自動車などは1日1回、その運行の開始前に点検。定期点検：事業用自動車と車両総重量8t以上の自家用貨物車などは3か月ごと。運行管理者は業務前の点呼で日常点検の実施または確認を報告させる。',
+    body, '道路運送車両法 第47条の2・第48条、輸送安全規則 第7条（docs/FACTS.md 71・144・145行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
