@@ -344,6 +344,23 @@ add('teishi', '運転のきまり', '停止距離と制動距離', '空走＋制
     '停止距離＝空走距離（危険を感じてからブレーキがきき始めるまで）＋制動距離（きき始めてから止まるまで）。制動距離の例（定量10t車）：40km/hで約13.3m、80km/hで約50.3m。過積載で長くなり、80km/hで14t積みは約58.9m、18t積みは約70.3m。',
     body, '国交省「一般的な指導及び監督の実施マニュアル（トラック事業者編）本編」、交通事故総合分析センター資料（docs/FACTS.md 251・288行）')
 
+# 22 夜の運転：前照灯の届く距離と蒸発現象（国交省マニュアル、北海道警察・愛知県警察、FACTS）
+body = '<rect width="240" height="150" fill="#2a3345"/>' + label(120, 14, '夜の運転', 10.5, '#ffd75a')
+body += '<rect x="8" y="24" width="18" height="12" rx="3" fill="#8aaed6"/>'
+body += '<path d="M26 26 L90 22 L90 38 L26 34z" fill="#f2d23a" opacity="0.85"/>' + label(58, 52, '下向き 約40m', 9, '#ffd75a')
+body += '<path d="M26 26 L222 18 L222 42 L26 34z" fill="#fff6c4" opacity="0.25"/>' + label(196, 52, '上向き 約100m', 9, '#fff6c4')
+body += '<line x1="8" y1="62" x2="232" y2="62" stroke="#7a8aa8" stroke-dasharray="4 3"/>'
+body += label(120, 80, '蒸発現象', 11, '#ffb08a')
+body += label(120, 95, '自車と対向車のライトが交わる所で、', 8, '#fff', 'middle', False)
+body += label(120, 107, '道路の中央付近の歩行者などが見えなくなる', 8, '#fff', 'middle', False)
+body += '<line x1="8" y1="117" x2="232" y2="117" stroke="#7a8aa8" stroke-dasharray="4 3"/>'
+body += label(120, 132, '荷くずれの点検の目安', 9, '#9ad08a')
+body += label(120, 145, '高速道路 約2時間ごと・一般道路 約4時間ごと', 8.5, '#fff', 'middle', False)
+add('yakan', '運転のきまり', '前照灯と蒸発現象', '下向き40m・上向き100m',
+    '懐中電灯の光に届く長さがあるように、前照灯にも照らす距離の目安があります。',
+    '前照灯は下向き（ロービーム）で約40m先、上向き（ハイビーム）で約100m先を照らす。蒸発現象：夜間、自車と対向車のライトが交錯し、道路の中央付近の歩行者などが見えなくなる。荷崩れの点検の目安は高速道路で約2時間、一般道路で約4時間ごと。',
+    body, '国交省「一般的な指導及び監督の実施マニュアル（トラック事業者編）本編」、北海道警察・愛知県警察の交通安全資料（docs/FACTS.md 255・257・290行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
