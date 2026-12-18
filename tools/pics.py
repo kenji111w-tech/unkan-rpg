@@ -515,6 +515,25 @@ add('shiyousha', '道路交通法', '使用者の禁止事項', '命じても容
     '使用者（安全運転管理者などを含む）は、無免許運転、最高速度違反、酒気帯び運転、過労運転、免許の種類外の運転、積載制限違反、違法駐車となる行為を命じたり容認したりしてはならない。',
     body, '道路交通法 第75条第1項（docs/FACTS.md 188行）')
 
+# 31 整備管理者と整備命令（道路運送車両法50条・54条、施行規則31条の3、FACTS 146・147行）
+body = label(120, 13, '整備管理者と整備命令', 10.5, '#1d3d6b')
+body += '<rect x="6" y="22" width="228" height="56" rx="5" fill="#fff" stroke="#2f5fa0"/>'
+body += label(14, 36, '整備管理者を選ぶとき（使用の本拠ごと）', 8.5, '#2f5fa0', 'start')
+for i in range(5):
+    x = 18 + i * 24
+    body += f'<rect x="{x}" y="44" width="20" height="12" rx="2" fill="#3b6aa8"/><circle cx="{x + 5}" cy="58" r="2.5" fill="#333"/><circle cx="{x + 15}" cy="58" r="2.5" fill="#333"/>'
+body += label(150, 54, 'トラック 5両以上', 9, '#b0301a', 'start')
+body += label(14, 72, '乗車定員11人以上の車は1両から', 7.4, '#555', 'start', False)
+body += '<rect x="6" y="86" width="228" height="56" rx="5" fill="#fff" stroke="#c8572a"/>'
+body += label(14, 100, '整備命令', 8.5, '#c8572a', 'start')
+body += label(14, 114, '保安基準に合わない（おそれがある）とき', 7.6, '#333', 'start', False)
+body += label(14, 126, '地方運輸局長が整備を命じ、使い方・経路の制限などを指示', 7.2, '#333', 'start', False)
+body += label(14, 138, '従わないと使用停止', 7.6, '#b0301a', 'start')
+add('seibi', '車のきまり', '整備管理者と整備命令', '5両以上で選任',
+    '車庫に並んだ車を数えるように、使用の本拠ごとの台数で整備管理者がいるかを決めます。',
+    '整備管理者：乗車定員10人以下の自動車運送事業用の自動車（トラック）は、使用の本拠ごとに5両以上で選任（乗車定員11人以上は1両から）。整備命令：保安基準に適合しない（おそれがある）とき、地方運輸局長が整備を命じ、使用の方法・経路の制限などを指示できる。従わない場合は使用停止。',
+    body, '道路運送車両法 第50条・第54条、同法施行規則 第31条の3（docs/FACTS.md 146・147行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
