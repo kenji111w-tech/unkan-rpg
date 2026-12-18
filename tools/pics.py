@@ -499,6 +499,22 @@ add('kubun', '道路交通法', '大型・中型・準中型', '11t・7.5t・3.5
     '大型自動車：車両総重量11,000kg以上、最大積載量6,500kg以上、乗車定員30人以上のいずれか。中型自動車：車両総重量7,500kg以上11,000kg未満、最大積載量4,500kg以上6,500kg未満、乗車定員11人以上29人以下。準中型自動車：車両総重量3,500kg以上7,500kg未満、最大積載量2,000kg以上4,500kg未満。',
     body, '道路交通法施行規則 第2条（docs/FACTS.md 168〜170行）')
 
+# 30 使用者がしてはいけないこと（道路交通法75条1項、FACTS 188行）
+body = label(120, 13, '使用者は、次の行為を命じたり容認したりしない', 9, '#1d3d6b')
+body += label(120, 27, '（使用者には安全運転管理者などもふくむ）', 7.5, '#555', 'middle', False)
+items = ['無免許運転', '最高速度違反', '酒気帯び運転', '過労運転', '免許の種類外の運転', '積載制限違反', '違法駐車']
+for i, t in enumerate(items):
+    col, row = i % 2, i // 2
+    x = 8 + col * 116
+    y = 36 + row * 26
+    body += f'<rect x="{x}" y="{y}" width="108" height="22" rx="4" fill="#fff" stroke="#b0301a"/>'
+    body += f'<circle cx="{x + 12}" cy="{y + 11}" r="6" fill="none" stroke="#b0301a" stroke-width="1.5"/><line x1="{x + 8}" y1="{y + 15}" x2="{x + 16}" y2="{y + 7}" stroke="#b0301a" stroke-width="1.5"/>'
+    body += label(x + 62, y + 15, t, 7.8 if len(t) < 8 else 7, '#333')
+add('shiyousha', '道路交通法', '使用者の禁止事項', '命じても容認してもだめ',
+    '7枚の「禁止」の札がならんだ掲示板のように、使用者がしてはいけないことを一覧で覚えます。',
+    '使用者（安全運転管理者などを含む）は、無免許運転、最高速度違反、酒気帯び運転、過労運転、免許の種類外の運転、積載制限違反、違法駐車となる行為を命じたり容認したりしてはならない。',
+    body, '道路交通法 第75条第1項（docs/FACTS.md 188行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
