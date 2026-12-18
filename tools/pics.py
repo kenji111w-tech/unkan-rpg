@@ -476,6 +476,29 @@ add('jiko', '道路交通法', '交通事故のときの措置', '止まる・�
     '交通事故のときは、直ちに運転を停止し、負傷者を救護し、道路における危険を防止する。警察官に、日時・場所、死傷者の数と負傷の程度、損壊した物と程度、積載物、講じた措置を報告する。',
     body, '道路交通法 第72条第1項（docs/FACTS.md 189行）')
 
+# 29 大型・中型・準中型の区分（道路交通法施行規則2条、FACTS 168〜170行）
+body = label(120, 13, '大型・中型・準中型の自動車', 10.5, '#1d3d6b')
+heads = ['', '車両総重量', '最大積載量', '乗車定員']
+xs = [6, 58, 122, 186]
+ws = [50, 62, 62, 48]
+for x, w, h in zip(xs, ws, heads):
+    if h:
+        body += f'<rect x="{x}" y="22" width="{w}" height="16" rx="3" fill="#5b6f8f"/>' + label(x + w / 2, 33, h, 7.5, '#fff')
+rows = [('大型', ['11t以上', '6.5t以上', '30人以上'], '#b0301a'),
+        ('中型', ['7.5t以上', '4.5t以上', '11〜29人'], '#c8572a'),
+        ('準中型', ['3.5t以上', '2t以上', '—'], '#3b6aa8')]
+for i, (n, vals, col) in enumerate(rows):
+    y = 42 + i * 26
+    body += f'<rect x="6" y="{y}" width="50" height="22" rx="3" fill="{col}"/>' + label(31, y + 15, n, 9, '#fff')
+    for x, w, v in zip(xs[1:], ws[1:], vals):
+        body += f'<rect x="{x}" y="{y}" width="{w}" height="22" rx="3" fill="#fff" stroke="{col}"/>' + label(x + w / 2, y + 15, v, 8.2, '#333')
+body += label(120, 128, '大型は「どれか1つ」にあてはまれば大型', 8, '#1d3d6b')
+body += label(120, 142, '中型・準中型は、その上の区分の数字の「未満」まで', 7.3, '#555', 'middle', False)
+add('kubun', '道路交通法', '大型・中型・準中型', '11t・7.5t・3.5t',
+    '3段の棚に車を重さで分けて置くように、総重量・積載量・定員の線で区分を覚えます。',
+    '大型自動車：車両総重量11,000kg以上、最大積載量6,500kg以上、乗車定員30人以上のいずれか。中型自動車：車両総重量7,500kg以上11,000kg未満、最大積載量4,500kg以上6,500kg未満、乗車定員11人以上29人以下。準中型自動車：車両総重量3,500kg以上7,500kg未満、最大積載量2,000kg以上4,500kg未満。',
+    body, '道路交通法施行規則 第2条（docs/FACTS.md 168〜170行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
