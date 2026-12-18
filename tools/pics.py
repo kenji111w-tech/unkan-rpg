@@ -776,6 +776,27 @@ add('shikaku', '運転のきまり', 'トラックの死角と内輪差', '左�
     'トラックは左側後方の死角が大きい。バンボディでは後方はほとんど死角。ミラーをよくチェックして死角を少なくする。後退時は一旦下車して後方の安全を確認するか誘導してもらう。車長が長いトラックは内輪差が大きい。',
     body, '国交省「一般的な指導及び監督の実施マニュアル（トラック事業者編）本編」（docs/FACTS.md 263・292行）')
 
+# 45 宿泊を伴う長距離貨物運送の例外（改善基準告示、FACTS 234・236行）
+body = label(120, 13, '宿泊を伴う長距離の例外', 10.5, '#1d3d6b')
+body += '<rect x="6" y="20" width="228" height="30" rx="5" fill="#fff" stroke="#5b6f8f"/>'
+body += label(120, 32, '1週間の運行がすべて450km以上', 7.6, '#1d3d6b', 'middle', False)
+body += label(120, 44, '休息期間を住所地以外でとる', 7.6, '#1d3d6b', 'middle', False)
+heads = [('ふだん', 88, 66, '#5b6f8f'), ('この例外', 158, 76, '#c8572a')]
+for t, x, w, c in heads:
+    body += f'<rect x="{x}" y="56" width="{w}" height="15" rx="3" fill="{c}"/>' + label(x + w / 2, 67, t, 7.8, '#fff')
+rows = [('1日の拘束時間', ['最大15時間', '週2回まで16時間']), ('休息期間', ['下限 9時間', '週2回まで8時間'])]
+for i, (a, vals) in enumerate(rows):
+    y = 75 + i * 20
+    body += f'<rect x="6" y="{y}" width="78" height="16" rx="3" fill="#e6edf6"/>' + label(45, y + 11.5, a, 7, '#1d3d6b')
+    for (t, x, w, c), v in zip(heads, vals):
+        body += f'<rect x="{x}" y="{y}" width="{w}" height="16" rx="3" fill="#fff" stroke="#c9d2de"/>' + label(x + w / 2, y + 11.5, v, 7.2, c)
+body += '<rect x="6" y="119" width="228" height="27" rx="5" fill="#fff" stroke="#c8572a"/>'
+body += label(120, 136, '休息を8時間にしたら、運行のあとに継続12時間以上の休息', 7, '#c8572a', 'middle', False)
+add('chokyori', '時間のきまり', '宿泊を伴う長距離の例外', '450km・16時間・8時間と12時間',
+    '「ふだん」と「長距離の例外」の2列の表を、横に見くらべるように覚えます。',
+    '宿泊を伴う長距離貨物運送（1週間の運行がすべて450km以上で、休息期間が住所地以外）は、1日の拘束時間を週2回まで最大16時間にできる。休息期間も週2回まで継続8時間以上にでき、その場合は運行終了後に継続12時間以上の休息期間を与える。ふだんの1日の拘束時間は最大15時間、休息期間の下限は9時間。',
+    body, '改善基準告示（厚生労働省 トラック運転者の労働時間等のルール）（docs/FACTS.md 233〜236行）')
+
 out = pathlib.Path(__file__).resolve().parent.parent / 'data' / 'pics.json'
 out.write_text(json.dumps(PICS, ensure_ascii=False, indent=1) + '\n')
 print('wrote', len(PICS), 'pics ->', out)
