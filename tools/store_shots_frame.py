@@ -6,8 +6,8 @@ SRC = '/tmp/uss'; OUT = '/tmp/uss/store'; os.makedirs(OUT, exist_ok=True)
 BLACK = '/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'
 BOLD = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 CAP = [
-    ('遊びながら運行管理者に合格', 'トラックで日本をめぐる運送会社RPG'),
-    ('日本地図をトラックで走る', '4時間までにSAで休憩。連続運転を体で覚える'),
+    ('遊びながら運行管理者の勉強', 'トラックで日本をめぐる運送会社RPG'),
+    ('日本地図をトラックで走る', '4時間までにSAで休憩。連続運転のきまりを確かめる'),
     ('魔物の名前と札がヒント', '「7t・4t」「30日」…数字がひと目でわかる'),
     ('運行計画パズル', '休憩の位置と長さで、違反と遅れをふせぐ'),
     ('朝の乗務前点呼', '酒気・睡眠不足・日常点検を見て判断する'),
@@ -68,6 +68,6 @@ center_x = (W - t.width) // 2
 f1 = jp(BLACK, 64); f2 = jp(BOLD, 34)
 def ctext(y, s, f, c):
     w = d.textlength(s, font=f); d.text((center_x - w / 2, y), s, font=f, fill=c)
-ctext(140, '遊びながら', f2, (240, 240, 250)); ctext(195, '運行管理者に合格', jp(BLACK, 50), (255, 214, 92)); ctext(290, '～ツナグ運送～', f2, (240, 240, 250))
+ctext(140, '遊びながら', f2, (240, 240, 250)); ctext(195, '運行管理者の勉強', jp(BLACK, 50), (255, 214, 92)); ctext(290, '～ツナグ運送～', f2, (240, 240, 250))
 im.save(f'{OUT}/feature_graphic_1024x500.png')
 print(sorted(os.listdir(OUT)))
