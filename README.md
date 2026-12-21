@@ -1,6 +1,6 @@
-# 運行管理者RPG ～ツナグ運送～（試作品）
+# 運行管理者RPG ～ツナグ運送～
 
-運行管理者試験（貨物）の合格を目指す、ドラクエ型のブラウザRPG。iPhoneのホーム画面に追加して遊ぶ。乙4 RPG・衛生管理者RPGと同じ作り（エンジン）で、物語・地図・遊び方を運送会社向けにしたもの。
+運行管理者試験（貨物）の合格を目指す、コマンドで戦うブラウザRPG。iPhoneのホーム画面に追加して遊ぶ。乙4 RPG・衛生管理者RPGと同じ作り（エンジン）で、物語・地図・遊び方を運送会社向けにしたもの。
 
 公開ページ：https://kenji111w-tech.github.io/unkan-rpg/
 
@@ -18,7 +18,7 @@
 
 ## データの作り方（tools/）
 - 町ごとの中身：tools/ut_*.py（関数は unkan_content.py）。点検：`python3 tools/check_town.py J1`
-- 世界・問題：`cd tools && python3 unkan_world.py`／人物・合言葉・出題範囲：`python3 unkan_chars.py`
+- 世界・問題：今は unkan_world.py を実行しない（data/ に直接入れた直しが消える）。data/*.json を直接直し、tools/ut_*.py・unkan_chars.py にも同じ直しを入れる。最初に作ったときは `cd tools && python3 unkan_world.py`／人物・合言葉・出題範囲：`python3 unkan_chars.py`
 - 日本地図：unkan_japan.py／物語の骨組み：unkan_story.py／魔物の絵：unkan_art.py
 - 点検：check_data.py／check_taught.py／check_terms.py／check_length.py
 - 動作確認：tools/uslice.py J1 J2 …（町を順にボスまで）／tools/examtest.py '本番模試' 1
