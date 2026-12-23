@@ -73,6 +73,7 @@ def world(TOWNS, ORDER, ENEMIES, Q=None):
         if t in TOWNS:
             j = dict(member=MATE[t], party=['hero', MATE[t]], lines=lines)
             if t in ('R1', 'P1'): j.update(key=MATE[t] + t, catchUp=2)
+            elif t in ('S1', 'D1', 'P2'): j.update(catchUp=2)  # 新しい仲間も、主人公より2つ下のレベルまで追いつく
             joins['hq' if t == 'J1' else 't' + t] = j
     bossAfter = {}
     for i, t in enumerate(ORDER):

@@ -813,6 +813,13 @@ class Game {
     if (ev.type === 'exit') {
       if (this.field.mapId === this.world.start.map && !s.flags.tutorial) { await say(this.story ? this.story.mentor.notYet : s.flags.night ? '夜の外は危ない。夜が明けたら消防署へ行こう。' : '老師に会ってから旅立とう。消防署は村の左上だ。'); this.field.y += 1; return; }
       if (ev.need && !s.cleared[ev.need]) { await say(ev.needmsg || 'まだ先へは進めない。'); { const f = this.field, pv = f.prev || { x: f.x, y: f.y + 1 }; f.x = pv.x; f.y = pv.y; f.px = pv.x; f.py = pv.y; f.vec = null; } return; }
+      if (this.story && this.field.mapId === 'japan') { // 立て直しずみの営業所は、通りすぎることもできる（道の上の町で同じ町に戻されないように）
+        const bk = (ev.to === this.world.start.map ? 'J1' : ev.to.replace(/^t/, '')) + '-boss';
+        if (s.cleared[bk]) {
+          const v = await choose(ev.label || '営業所', [{ label: '入る', value: 'in' }, { label: '通りすぎる', value: 'pass' }]);
+          if (v !== 'in') { const f = this.field, pv = f.prev || { x: f.x, y: f.y + 1 }, nx = f.x + (f.x - pv.x), ny = f.y + (f.y - pv.y), P = (nx !== f.x || ny !== f.y) && f.canWalk(nx, ny) ? { x: nx, y: ny } : pv; f.x = P.x; f.y = P.y; f.px = P.x; f.py = P.y; f.vec = null; return; }
+        }
+      }
       if (ev.say) await say(this.lines(ev.say));
       if (ev.rest) { s.drive = 0; s.brk = 0; }
       this.field.load(ev.to, ev.tx, ev.ty); s.map = ev.to;
@@ -873,7 +880,7 @@ class Game {
     if (ev.id === 'sa') { await this.restSA(ev); return; }
     if (ev.id === 'inn') {
       const v = await choose(this.story ? (ev.label || '休憩室') : '宿屋「旅人のやすらぎ」', [{ label: this.story ? '休む（無料）' : '泊まる（無料）', value: 'stay' }]);
-      if (v) { this.healAll(); s.drive = 0; s.brk = 0; Sound.jingle('inn', this.mapBgm()); const P = [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([a, b]) => [ev.x + a, ev.y + b]).find(([a, b]) => this.field.canWalk(a, b)) || [ev.x, ev.y + 1]; s.lastInn = { map: this.field.mapId, x: P[0], y: P[1] }; await say(this.story ? 'ひと晩休んだ。HPとMPが回復した！（休息期間をとったので、運転時間も0にもどった）' : 'ぐっすり眠った。HPとMPが回復した！'); await this.letter(); if (this.story && s.flags.tutorial) await this.tenko(); }
+      if (v) { this.healAll(); s.drive = 0; s.brk = 0; Sound.jingle('inn', this.mapBgm()); const P = [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([a, b]) => [ev.x + a, ev.y + b]).find(([a, b]) => this.field.canWalk(a, b)) || [ev.x, ev.y + 1]; s.lastInn = { map: this.field.mapId, x: P[0], y: P[1] }; await say(this.story ? 'ひと晩休んだ。HPとMPが回復した！（休息期間をとったので、運転時間も0にもどった）' : 'ぐっすり眠った。HPとMPが回復した！'); await this.letter(); if (this.story && s.flags.tutorial && !s.flags['tenko_' + this.field.mapId]) { s.flags['tenko_' + this.field.mapId] = true; await this.tenko(); } } // 点呼は、その営業所で最初に休んだときだけ
       return;
     }
     if (ev.id === 'shop') {
@@ -886,6 +893,7 @@ class Game {
       }
     }
     if (ev.id === 'office') {
+      if (this.story && !s.flags.tutorial) { await say(this.story.mentor.notYet); return; } // 最初の案内（チュートリアル）の前は入れない
       if (this.story) await this.joinAt(this.field.mapId); else if (this.field.mapId === 'town1' && !s.flags.hoan) await this.hoanJoin();
       while (true) {
         const v = await choose(ev.label || '役場', [
