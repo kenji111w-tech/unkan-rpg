@@ -182,6 +182,12 @@ def build():
     print('本番模試', nset, '回分')
     W = dict(maps=maps, start=dict(map='hq', x=8, y=8, night=False, inn=dict(map='hq', x=9, y=4)),
              stages=stages, enemies=enemies, mysteries={}, **ST.world(TOWNS, ORDER, ENEMIES))
+    # 現場の「絵で見る」（stages[*].pics）は、今の world.json に付けてあるものを引きつぐ（ここでは作らない）
+    try:
+        old = json.load(open(os.path.join(H, '..', 'data', 'world.json')))['stages']
+        for sid, st in W['stages'].items():
+            if old.get(sid, {}).get('pics'): st['pics'] = old[sid]['pics']
+    except FileNotFoundError: pass
     json.dump(W, open(os.path.join(H, '..', 'data', 'world.json'), 'w'), ensure_ascii=False, indent=1)
     # 2026-12-05：全問を docs/FACTS.md（公式資料で確認した事実）と照合済み。新しく足した問題は、照合してから REVIEWED に入れる
     for q in Q:
