@@ -48,6 +48,7 @@
 - 通しテスト（22:5x）：uslice J1〜P2 の全15町をボスまで、問題切れ・エラーなし。examtest 30／30。
 - 残り：判断待ち1〜4は聞かない（12-23 14:42「そのままに」）。運行管理（旅客）の話も取り下げ。
 
+- 12-26 01:33 今夜の直しとの食いちがいを data/*.json・js・guide の固定の文で探した：残っていたのは、わざとまちがえた選択肢・魔物のうその台詞と、出典どおりの「格付けが低いほど利回りはふつう高い」（fp3 C1-S09、FACTS 290行の『一般に』と同じ意味）だけで、直すものはなかった。版上げなし
 - 12-26 01:26 合言葉・仲間・攻略サイトの固定の文の強い言い方を見直した（1.0.158）：強い語を含む29文を FACTS と比べた。直したもの：合言葉「内輪差」の「車長が長いほど大きい」→「車長が長いトラックは大きい」（FACTS 311行。夜の問題・授業の直しで AIKO が取り残されていた）。ほかは法令の書きぶりどおり。check 5つ 0、guide errs []、examtest errors []
 - 12-26 01:18 regress.py・regress3.py を500秒の制限で最後まで走らせた（前の通しの確認では90秒で切れていた）：regress は errors none・rc=0、regress3 は rc=0。直すものなし
 - 12-26 00:50 通しの確認（今夜の強い言い方の直しのあと）：smoke・regress・regress3・test_controls・test_pics_stage・examtest（乙4は test_story・test_aiko・test_exam も）を走らせた。エラーは外のサイト（github.io・google）へつなげないものだけ（この環境の制限）。regress・regress3 は90秒の制限で途中で切れていたので、takken で制限を500秒にして走らせ、regress は errors none、regress3 は rc=0 を確かめた。まとめ表の幅（/tmp/tblw.py）は6本とも errors []、授業・問題・図鑑を直接開く確かめ（/tmp/dview.py、乙4・eisei・unkan・fp3）ははみ出し0。直すものなし
