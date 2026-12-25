@@ -54,6 +54,7 @@
 - 通しテスト（22:5x）：uslice J1〜P2 の全15町をボスまで、問題切れ・エラーなし。examtest 30／30。
 - 残り：判断待ち1〜4は聞かない（12-23 14:42「そのままに」）。運行管理（旅客）の話も取り下げ。
 
+- 12-26 08:35 uslice.py を全部の町で通した（PORT=8767、864秒、rc=0、noq []）。1回目は環境の終了で途中で止まったので、unkan だけ走らせ直した。ログのエラーは外部への接続失敗（net::ERR_TUNNEL_CONNECTION_FAILED）だけで、PAGEERR・Traceback は0件。
 - 12-26 06:48 直したが走らせていなかったテスト道具を走らせた：monkey.py 1 40 rc=0、uslice.py J1 rc=0。playthrough.py 0.9 1 は、乙4の地図の名前（town1〜12 など）を使う乙4の台本なので、この本では途中で「undefined の indoor を読む」で止まる。直す前の版（218796e の1つ前）でも同じ所で止まることを確かめた（eisei で比べた）ので、今回足した一行のせいではない。playthrough.py は test_sound.py が部品として読むので消していない
 - 12-26 06:11 すぐ上の行の補足：直した道具のうち、monkey.py・playthrough.py・slice.py・uslice.py・store_shots_raw.py など /tmp/runtools.sh に入っていないものは、直したあと走らせていない（構文は確かめた）
 - 12-26 06:11 ほかのテスト道具の待ち方もそろえた：tools/*.py のうち、ページを開いた直後（goto のあと）に決まった時間だけ待っていた所に、window.__game と問題の用意を待つ一行を足した（6本で68か所、この本は 9 files）。待ちの秒数はそのまま残した。リロードのあとの待ち（壊れた記録を読ませる場面など）は、わざとの場面があるので変えていない。/tmp/runtools.sh（smoke・regress・regress3・test_controls・test_pics_stage・examtest など）を走らせ、前と同じ結果（エラーは外のサイトへの接続だけ、regress は errors none）。ゲームは変わらないので版上げなし
