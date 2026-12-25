@@ -48,6 +48,7 @@
 - 通しテスト（22:5x）：uslice J1〜P2 の全15町をボスまで、問題切れ・エラーなし。examtest 30／30。
 - 残り：判断待ち1〜4は聞かない（12-23 14:42「そのままに」）。運行管理（旅客）の話も取り下げ。
 
+- 12-25 23:38 説明の書類と今の tools を照らした（README・docs/*.md。HANDOVER の記録の行と FACTS はのぞく）：GUIDE_SPEC の作り方の「tools/guide_build.py・guide_shots.py」（ない）→ tools/guide/build.py・shots.py・battle_shots.py・check.py。ほかのゲームのポート・消した rechoice.py を指す文はなかった
 - 12-25 23:31 tools の写しの残りを調べた：衛生管理者の写し（eisei_chars・eisei_layout・eisei_q・eisei_story・eisei_world.py、eq_*.py 28本、rechoice.py。12-14 の 5aebf61 で入った）を消した。テスト道具の既定のポートを、このゲームのポートにそろえた（環境変数 PORT を付けないとき、ほかのゲームのサーバーを見に行っていた）（8767）。作り直しを写しで走らせて data/*.json 変わらず、check 5つ 0、examtest errors []（PORT なし）。ゲームは変わらないので版上げなし
 - 12-25 23:17 問題の強い言い方を見直した（1.0.156）：正解・解説で強い語を含む43文を FACTS と比べた。だけ・すべて・必ずは法令の決まり（速報は旅客だけ・軽微な変更だけ事後届出・統括運行管理者・年休の計画的付与・450km の例外・30分延長など）。直したもの：(1) 内輪差「車長が長いトラックほど大きい」→「車長が長いトラックは内輪差が大きい」（FACTS 311行の言い方。P1-007・P1-S19・P1-M04・PX-M02 と授業 P1・まとめ表）。(2) 制動距離「重く積むほどのびる」→「積みすぎるとのびる／過積載で長くなる」（269行。P1-S03 と解説・合言葉）。わざとまちがえた選択肢も同じ形にそろえた。check 5つ 0、guide errs []、examtest errors []。気づいたこと：unkan の tools に衛生管理者の eq_*.py・eisei_q.py・rechoice.py の写しが残っている（unkan の作り直しは読まない）
 - 12-25 22:55 通しの確認（今日の直しのあと）：check_data・check_taught・check_terms・check_length が 0、check_town 0、guide の build→check が errs []、examtest errors []。直すものなし
