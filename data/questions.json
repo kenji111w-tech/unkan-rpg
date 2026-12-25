@@ -13965,7 +13965,7 @@
    "shuffle": "all",
    "hint": "",
    "weakness_tag": null,
-   "explanation": "運行指示書は運行ごとに作成し、運転者に携行させる。",
+   "explanation": "中間点呼が要る業務を含む運行では、運行ごとに運行指示書を作成し、運転者に携行させる。",
    "choice_explanations": [
     "正しい。",
     "携行させる。",
