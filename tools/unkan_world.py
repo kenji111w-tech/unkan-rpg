@@ -20,13 +20,14 @@ YARD = """
 #.WW.WW..=..WW.W.#
 #..1.....=....a..#
 #........=.......#
-#.b...2..=...3...#
+#.b....2.=....3..#
 #.WW.WW..=..WW.W.#
 #.WW.WW..=..WW.W.#
 #..c.....=....4..#
 #T.......=....B.T#
 #........=.......#
 ########xx########"""
+# 2026-12-29：2と3の印は、手前（画面の下）の建物にかくれて見えなかったので、手前が空いているマスへ1つずらした
 HQ = """
 ##################
 #RRRR..RRRRR..RRR#
@@ -37,7 +38,7 @@ HQ = """
 #.WW.WW..=..WW.W.#
 #..1.....=....a..#
 #........=.......#
-#.b...2..=...3...#
+#.b....2.=....3..#
 #.WW.WW..=..WW.W.#
 #.WW.WW..=..WW.W.#
 #..c.....=....4..#
@@ -192,6 +193,10 @@ def build():
     # 2026-12-05：全問を docs/FACTS.md（公式資料で確認した事実）と照合済み。新しく足した問題は、照合してから REVIEWED に入れる
     for q in Q:
         if q['town'] in REVIEWED: q.update(review_status='verified', checked_by='Claude（docs/FACTS.md の公式資料と照合）', checked_date='2026-12-05')
+    # 出典欄を問題ごとに直したもの（JSON を直接直した分を、作り直しても消えないように）
+    _ov = json.load(open(os.path.join(H, 'un_src_override.json'), encoding='utf-8'))
+    for q in Q:
+        if q['id'] in _ov: q.update(_ov[q['id']])
     json.dump({'data_version': C.DV, 'questions': Q}, open(os.path.join(H, '..', 'data', 'questions.json'), 'w'), ensure_ascii=False, indent=1)
     print('maps', len(maps), 'stages', len(stages), 'enemies', len(enemies), 'questions', len(Q))
 
